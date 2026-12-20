@@ -31,6 +31,10 @@
   const HEAD_HALF = 0.59;            // noteheadBlack/Half half width
   const MIN_GAP = 5.0 * SP;          // 한 줄 배치 시 인접 음표 중심 최소 간격
   const NUM_FS = 8.0, LYRIC_FS = 8.8, TEMPO_FS = 8.2, BARNO_FS = 7.0;
+  const PRESS_FS = 4.4;              // '8누름' 처럼 현 번호에 붙는 '누름' 글자 크기
+  const PRESS_DY = 0.78 * NUM_FS + 0.35;  // 숫자 기준선 → 그 위 '누름' 기준선
+  const PRESS_TOP = PRESS_DY + 0.95 * PRESS_FS;  // 숫자 기준선 → '누름' 글자 꼭대기
+  const isPressString = s => s != null && String(s).indexOf("누름") >= 0;
   const MIDDLE_STEP = 34;
   const INK = "#111111", SOFT = "#8b9199", PERIOD = "#1b1b1b";
   const FONT = "Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif";
@@ -384,6 +388,7 @@
     const lyricBase = bottomInk - 0.55 * sp - 0.84 * LYRIC_FS;
 
     let topExt = numBase + 0.80 * NUM_FS;
+    if (notes.some(n => isPressString(n.e.string))) topExt = Math.max(topExt, numBase + PRESS_TOP);
     let tempo = null;
     if (withTempo) {
       const m = String(song.tempo || "").match(/(\d+)/);
@@ -513,10 +518,25 @@
         const left = i > 0 ? arr[i - 1].cx : n.cx - 30;
         const right = i + 1 < arr.length ? arr[i + 1].cx : n.cx + 30;
         const avail = Math.max(4.0, Math.min(n.cx - left, right - n.cx) - 0.6);
-        const label = String(n.e.string);
+        const full = String(n.e.string);
+        const press = isPressString(full);
+        // '8누름' → 숫자 '8' 은 일반 현 번호와 같은 자리·모양으로, '누름' 은 그 위에 작게
+        const label = press ? full.replace(/누름/g, "") : full;
         let fs = NUM_FS;
         while (textW(label, fs) > avail && fs > 4.8) fs -= 0.25;
-        out.push(`<text x="${f(n.cx)}" y="${f(Y(plan.numBase))}" text-anchor="middle" font-family="${FONT}" font-size="${f(fs)}" font-weight="500" fill="${INK}">${label}</text>`);
+        out.push(`<text x="${f(n.cx)}" y="${f(Y(plan.numBase))}" text-anchor="middle" font-family="${FONT}" font-size="${f(fs)}" font-weight="500" fill="${INK}">${esc(label)}</text>`);
+        if (press) {
+          // '누름' 은 숫자 줄 위의 띄워진 자리에 그려 이웃 숫자와 세로로 겹치지 않는다.
+          // 바로 옆 음표에도 '누름' 이 붙을 때만 서로 닿지 않게 가로 폭을 줄인다.
+          const prevPress = i > 0 && isPressString(arr[i - 1].e.string);
+          const nextPress = i + 1 < arr.length && isPressString(arr[i + 1].e.string);
+          let wLimit = Infinity;
+          if (prevPress) wLimit = Math.min(wLimit, 2 * (n.cx - left) - 0.8);
+          if (nextPress) wLimit = Math.min(wLimit, 2 * (right - n.cx) - 0.8);
+          let nfs = PRESS_FS;
+          while (textW("누름", nfs) > wLimit && nfs > 3.0) nfs -= 0.2;
+          out.push(`<text x="${f(n.cx)}" y="${f(Y(plan.numBase + PRESS_DY))}" text-anchor="middle" font-family="${FONT}" font-size="${f(nfs)}" font-weight="600" fill="${INK}">누름</text>`);
+        }
       });
     }
     // lyrics & sustain lines
@@ -687,6 +707,7 @@
       if (r.dot) inc([r.dot[0], r.dot[1] - 0.2 * sp, r.dot[0] + 0.4 * sp, r.dot[1] + 0.2 * sp]);
     }
     let topExt = plan.numBase + 0.80 * NUM_FS;
+    if (plan.notes.some(n => isPressString(n.e.string))) topExt = Math.max(topExt, plan.numBase + PRESS_TOP);
     if (plan.tempo) topExt = Math.max(topExt, plan.tempo.oy + 2.752 * sp);
     const bottomExt = plan.lyricBase - 0.14 * LYRIC_FS;
     return { topExt, bottomExt };
