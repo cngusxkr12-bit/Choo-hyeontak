@@ -31,8 +31,8 @@
   const HEAD_HALF = 0.59;            // noteheadBlack/Half half width
   const MIN_GAP = 5.0 * SP;          // 한 줄 배치 시 인접 음표 중심 최소 간격
   const NUM_FS = 8.0, LYRIC_FS = 8.8, TEMPO_FS = 8.2, BARNO_FS = 7.0;
-  const PRESS_FS = 4.4;              // '8누름' 처럼 현 번호에 붙는 '누름' 글자 크기
-  const PRESS_DY = 0.78 * NUM_FS + 0.35;  // 숫자 기준선 → 그 위 '누름' 기준선
+  const PRESS_FS = 4.8;              // '8누름' 처럼 현 번호에 붙는 '누름' 글자 크기
+  const PRESS_DY = 0.80 * NUM_FS + 1.5;   // 숫자 기준선 → 그 위 '누름' 기준선
   const PRESS_TOP = PRESS_DY + 0.95 * PRESS_FS;  // 숫자 기준선 → '누름' 글자 꼭대기
   const isPressString = s => s != null && String(s).indexOf("누름") >= 0;
   const MIDDLE_STEP = 34;
