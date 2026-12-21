@@ -14,15 +14,15 @@ website/
 ├── bravura.js                              Bravura SMuFL 글리프 외곽선
 ├── assets/favicon.svg                      파비콘
 ├── pdf/songs/
-│   ├── 01-blueming.pdf … 40-hands-in-hands.pdf   곡별 개별 PDF 40종 (2중주 26곡 + 단선율 14곡)
+│   ├── 01-blueming.pdf … 40-hands-in-hands.pdf   곡별 개별 PDF 40종 완곡판 (2중주 26곡 + 단선율 14곡)
 │   └── manifest.json                       곡별 PDF 목록(쪽수 포함)
 └── mr/
-    └── 01-Blueming-MR.mp3 … 40-주의손에나의손을포개고-MR.mp3   피아노 MR 30곡 (곡별 MP3)
+    └── (곡별 MP3 40종)  피아노 MR 40곡 완곡판 (예비박 + 전주~엔딩 + 여운 2초)
 ```
 
 - 곡별 PDF는 `gayageum-scores/build_pdf_singles.py`로 생성합니다.
   (`unified-songs.json` → `website/pdf/songs/{nn}-{id}.pdf`, Bravura 사보 엔진 + 겹침 0건 검수)
-- 피아노 MR은 2중주 26곡 + 단선율 찬송가 4곡, 총 30곡에 제공됩니다. 나머지 단선율 10곡은 PDF 악보만 제공합니다.
+- 피아노 MR은 40곡 전곡에 완곡 버전(예비박 1마디 + 악보 마디 + 여운 2초, 2분 30초~4분)으로 제공됩니다. 웹사이트는 128kbps 스테레오 MP3, 미니앱은 24kbps 모노 MP3입니다.
 - 구 통합본 PDF와 MR ZIP 묶음 파일, `v2-a.js` 레이어는 곡별 판매 개편으로 정리했습니다.
 
 ## 주요 기능

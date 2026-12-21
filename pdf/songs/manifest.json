@@ -4,7 +4,7 @@
   "id": "blueming",
   "title": "Blueming (블루밍)",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 8,
   "file": "pdf/songs/01-blueming.pdf"
  },
  {
@@ -12,7 +12,7 @@
   "id": "ort-cloud",
   "title": "오르트 구름",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 10,
   "file": "pdf/songs/02-ort-cloud.pdf"
  },
  {
@@ -20,7 +20,7 @@
   "id": "event-horizon",
   "title": "사건의 지평선 (Event Horizon)",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 9,
   "file": "pdf/songs/03-event-horizon.pdf"
  },
  {
@@ -28,7 +28,7 @@
   "id": "bam-pyeonji",
   "title": "밤편지 (Through the Night)",
   "kind": "2중주",
-  "pages": 5,
+  "pages": 8,
   "file": "pdf/songs/04-bam-pyeonji.pdf"
  },
  {
@@ -36,7 +36,7 @@
   "id": "ijeoya-haneun-maeum",
   "title": "잊어야 한다는 마음으로",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 7,
   "file": "pdf/songs/05-ijeoya-haneun-maeum.pdf"
  },
  {
@@ -44,7 +44,7 @@
   "id": "dambae-agassi",
   "title": "담배가게 아가씨",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 9,
   "file": "pdf/songs/06-dambae-agassi.pdf"
  },
  {
@@ -52,7 +52,7 @@
   "id": "eight",
   "title": "에잇",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 11,
   "file": "pdf/songs/07-eight.pdf"
  },
  {
@@ -60,7 +60,7 @@
   "id": "yeohaeng",
   "title": "여행",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 11,
   "file": "pdf/songs/08-yeohaeng.pdf"
  },
  {
@@ -68,7 +68,7 @@
   "id": "bomnal",
   "title": "봄날",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 11,
   "file": "pdf/songs/09-bomnal.pdf"
  },
  {
@@ -76,7 +76,7 @@
   "id": "noraebang-eseo",
   "title": "노래방에서",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 11,
   "file": "pdf/songs/10-noraebang-eseo.pdf"
  },
  {
@@ -84,7 +84,7 @@
   "id": "neoui-uimi",
   "title": "너의 의미",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 4,
   "file": "pdf/songs/11-neoui-uimi.pdf"
  },
  {
@@ -92,7 +92,7 @@
   "id": "sarangeul-haetda",
   "title": "사랑을 했다 (LOVE SCENARIO)",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 6,
   "file": "pdf/songs/12-sarangeul-haetda.pdf"
  },
  {
@@ -100,7 +100,7 @@
   "id": "chohon",
   "title": "초혼 (招魂)",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 4,
   "file": "pdf/songs/13-chohon.pdf"
  },
  {
@@ -108,7 +108,7 @@
   "id": "oppa-saenggak",
   "title": "오빠 생각",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 4,
   "file": "pdf/songs/14-oppa-saenggak.pdf"
  },
  {
@@ -116,7 +116,7 @@
   "id": "hollo-arirang",
   "title": "홀로 아리랑",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 3,
   "file": "pdf/songs/15-hollo-arirang.pdf"
  },
  {
@@ -124,7 +124,7 @@
   "id": "eomjicheok",
   "title": "엄지 척",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 6,
   "file": "pdf/songs/16-eomjicheok.pdf"
  },
  {
@@ -132,7 +132,7 @@
   "id": "pungnyeon",
   "title": "풍년",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 6,
   "file": "pdf/songs/17-pungnyeon.pdf"
  },
  {
@@ -140,7 +140,7 @@
   "id": "sijak",
   "title": "시작",
   "kind": "2중주",
-  "pages": 5,
+  "pages": 9,
   "file": "pdf/songs/18-sijak.pdf"
  },
  {
@@ -148,7 +148,7 @@
   "id": "heundeullineun-kkot",
   "title": "흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 8,
   "file": "pdf/songs/19-heundeullineun-kkot.pdf"
  },
  {
@@ -156,7 +156,7 @@
   "id": "neoege-nan",
   "title": "너에게 난 나에게 넌",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 4,
   "file": "pdf/songs/20-neoege-nan.pdf"
  },
  {
@@ -164,7 +164,7 @@
   "id": "tianmimi",
   "title": "첨밀밀 (甜蜜蜜)",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 5,
   "file": "pdf/songs/21-tianmimi.pdf"
  },
  {
@@ -172,7 +172,7 @@
   "id": "han-page",
   "title": "한 페이지가 될 수 있게",
   "kind": "2중주",
-  "pages": 5,
+  "pages": 11,
   "file": "pdf/songs/22-han-page.pdf"
  },
  {
@@ -180,7 +180,7 @@
   "id": "beotkkot-ending",
   "title": "벚꽃 엔딩",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 11,
   "file": "pdf/songs/23-beotkkot-ending.pdf"
  },
  {
@@ -188,7 +188,7 @@
   "id": "25-21",
   "title": "스물다섯, 스물하나",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 7,
   "file": "pdf/songs/24-25-21.pdf"
  },
  {
@@ -196,7 +196,7 @@
   "id": "gobaek",
   "title": "고백",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 7,
   "file": "pdf/songs/25-gobaek.pdf"
  },
  {
@@ -204,7 +204,7 @@
   "id": "wing-wing",
   "title": "위잉위잉",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 10,
   "file": "pdf/songs/26-wing-wing.pdf"
  },
  {
@@ -212,7 +212,7 @@
   "id": "oktapbang",
   "title": "옥탑방 (Rooftop)",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 8,
   "file": "pdf/songs/27-oktapbang.pdf"
  },
  {
@@ -220,7 +220,7 @@
   "id": "deureotda-nwatda",
   "title": "들었다 놨다",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 8,
   "file": "pdf/songs/28-deureotda-nwatda.pdf"
  },
  {
@@ -228,7 +228,7 @@
   "id": "bami-gipeotne",
   "title": "밤이 깊었네",
   "kind": "2중주",
-  "pages": 5,
+  "pages": 11,
   "file": "pdf/songs/29-bami-gipeotne.pdf"
  },
  {
@@ -236,7 +236,7 @@
   "id": "yeosu-bambada",
   "title": "여수 밤바다",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 4,
   "file": "pdf/songs/30-yeosu-bambada.pdf"
  },
  {
@@ -244,7 +244,7 @@
   "id": "amazing-grace",
   "title": "나 같은 죄인 살리신",
   "kind": "단선율",
-  "pages": 2,
+  "pages": 4,
   "file": "pdf/songs/31-amazing-grace.pdf"
  },
  {
@@ -252,7 +252,7 @@
   "id": "jesus-loves-me",
   "title": "예수 사랑하심은",
   "kind": "단선율",
-  "pages": 1,
+  "pages": 2,
   "file": "pdf/songs/32-jesus-loves-me.pdf"
  },
  {
@@ -260,7 +260,7 @@
   "id": "nearer-my-god",
   "title": "내 주를 가까이 하게 함은",
   "kind": "단선율",
-  "pages": 2,
+  "pages": 4,
   "file": "pdf/songs/33-nearer-my-god.pdf"
  },
  {
@@ -268,7 +268,7 @@
   "id": "how-great-thou-art",
   "title": "주 하나님 지으신 모든 세계",
   "kind": "2중주",
-  "pages": 4,
+  "pages": 8,
   "file": "pdf/songs/34-how-great-thou-art.pdf"
  },
  {
@@ -276,7 +276,7 @@
   "id": "silent-night",
   "title": "고요한 밤 거룩한 밤",
   "kind": "2중주",
-  "pages": 2,
+  "pages": 6,
   "file": "pdf/songs/35-silent-night.pdf"
  },
  {
@@ -284,7 +284,7 @@
   "id": "born-to-be-loved",
   "title": "당신은 사랑받기 위해 태어난 사람",
   "kind": "단선율",
-  "pages": 2,
+  "pages": 5,
   "file": "pdf/songs/36-born-to-be-loved.pdf"
  },
  {
@@ -292,7 +292,7 @@
   "id": "jacobs-blessing",
   "title": "야곱의 축복",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 7,
   "file": "pdf/songs/37-jacobs-blessing.pdf"
  },
  {
@@ -300,7 +300,7 @@
   "id": "mission",
   "title": "사명",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 7,
   "file": "pdf/songs/38-mission.pdf"
  },
  {
@@ -308,7 +308,7 @@
   "id": "grace",
   "title": "은혜",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 7,
   "file": "pdf/songs/39-grace.pdf"
  },
  {
@@ -316,7 +316,7 @@
   "id": "hands-in-hands",
   "title": "주의 손에 나의 손을 포개고",
   "kind": "2중주",
-  "pages": 3,
+  "pages": 8,
   "file": "pdf/songs/40-hands-in-hands.pdf"
  }
 ]
