@@ -2,9 +2,9 @@
 // (오프라인 번들: bravura.js 의 글리프 외곽선을 그대로 벡터로 그립니다.)
 (function () {
   const G = window.GAYAGEUM_GLYPHS || {};
-  const SONGS = (window.GAYAGEUM_SONGS || []).map(s => Object.assign({ date: "2026-12-19" }, s));
+  const SONGS = (window.GAYAGEUM_SONGS || []).slice();
   const DONE_PREFIX = "gayageum_site_done_v1:";
-  // ---------- 피아노 MR 반주 (2026-12-20) ----------
+  // ---------- 피아노 MR 반주 (통합본 20곡) ----------
   const MR_INFO = {
     "dambae-agassi": { file: "mr/01-담배가게아가씨-MR.mp3", bpm: 108, bars: 29, dur: 68.7 },
     "heundeullineun-kkot": { file: "mr/02-흔들리는꽃들속에서-MR.mp3", bpm: 100, bars: 24, dur: 62.0 },
@@ -15,7 +15,17 @@
     "oktapbang": { file: "mr/07-옥탑방-MR.mp3", bpm: 97, bars: 28, dur: 73.8 },
     "deureotda-nwatda": { file: "mr/08-들었다놨다-MR.mp3", bpm: 93, bars: 24, dur: 66.5 },
     "noraebang-eseo": { file: "mr/09-노래방에서-MR.mp3", bpm: 104, bars: 31, dur: 75.8 },
-    "bami-gipeotne": { file: "mr/10-밤이깊었네-MR.mp3", bpm: 115, bars: 41, dur: 89.7 }
+    "bami-gipeotne": { file: "mr/10-밤이깊었네-MR.mp3", bpm: 115, bars: 41, dur: 89.7 },
+    "blueming": { file: "mr/01-Blueming-MR.mp3", bpm: 106, bars: 33, dur: 79.0 },
+    "ort-cloud": { file: "mr/02-오르트구름-MR.mp3", bpm: 128, bars: 32, dur: 63.9 },
+    "event-horizon": { file: "mr/03-사건의지평선-MR.mp3", bpm: 98, bars: 39, dur: 100.0 },
+    "han-page": { file: "mr/04-한페이지가될수있게-MR.mp3", bpm: 176, bars: 44, dur: 63.4 },
+    "beotkkot-ending": { file: "mr/05-벚꽃엔딩-MR.mp3", bpm: 114, bars: 32, dur: 71.5 },
+    "bam-pyeonji": { file: "mr/06-밤편지-MR.mp3", bpm: 76, bars: 41, dur: 134.6 },
+    "25-21": { file: "mr/07-스물다섯스물하나-MR.mp3", bpm: 78, bars: 32, dur: 103.5 },
+    "ijeoya-haneun-maeum": { file: "mr/08-잊어야한다는마음으로-MR.mp3", bpm: 70, bars: 32, dur: 115.1 },
+    "sijak": { file: "mr/09-시작-MR.mp3", bpm: 108, bars: 49, dur: 113.1 },
+    "gobaek": { file: "mr/10-고백-MR.mp3", bpm: 80, bars: 24, dur: 77.0 }
   };
 
   // ---------- layout constants (SVG user units) ----------
@@ -182,6 +192,28 @@
     return up ? off : -off;
   }
 
+  // ---------- 이음줄(붙임줄) 기하 — 음표머리 바깥쪽에 여유 있게 띄우고 가운데가 두툼한 초승달형 ----------
+  function tieSideOf(n) {
+    const up = n.up !== null && n.up !== undefined ? n.up : (n.step < MIDDLE_STEP);
+    return up ? -1 : 1;
+  }
+  function tieArch(len, sp) {
+    return Math.min(0.95 * sp, Math.max(0.42 * sp, len * 0.30));
+  }
+  function makeTie(n, nx, sp) {
+    const side = tieSideOf(n);
+    const mid = (n.cx + nx.cx) / 2;
+    // 간격이 좁은 16분·8분음표에서도 최소 0.36sp 폭을 확보하고, 넉넉하면 음표머리에서 0.40sp만 띄운다
+    let tx1 = Math.min(n.cx + 0.40 * sp, mid - 0.18 * sp);
+    let tx2 = Math.max(nx.cx - 0.40 * sp, mid + 0.18 * sp);
+    if (tx2 - tx1 < 0.36 * sp) { tx1 = mid - 0.18 * sp; tx2 = mid + 0.18 * sp; }
+    const len = tx2 - tx1;
+    const y = n.y + side * 0.45 * sp;
+    const arch = tieArch(len, sp);
+    const thick = Math.min(0.22 * sp, Math.max(0.18 * sp, len * 0.12));
+    return { x1: tx1, x2: tx2, y, cy: y + side * arch, side, thick };
+  }
+
   // ---------- plan a system (all coordinates relative to staff bottom, y up) ----------
   function planSystem(song, barIndices, withTs, isLast, withTempo, measureNo, eventsKey, boundsOverride) {
     const sp = SP;
@@ -206,7 +238,7 @@
         else cx = ml + pad + (e.pos / beats) * usable;
         return { cx, e };
       });
-      // rests
+      // rests — SMuFL 등록 기준: 온쉼표는 4번째 줄(3.0sp) 아래에 매달리고, 나머지 쉼표는 가운데 줄(2.0sp)이 기준선
       for (const it of items) {
         const e = it.e, cx = it.cx;
         if (e.p === null) {
@@ -216,12 +248,13 @@
           if (base >= 4 - 1e-6) { gname = "restWhole"; oy = 3.0 * sp; }
           else if (base >= 2 - 1e-6) { gname = "restHalf"; oy = 2.0 * sp; }
           else if (base >= 1 - 1e-6) { gname = "restQuarter"; oy = 2.0 * sp; }
-          else if (base >= 0.5 - 1e-6) { gname = "rest8th"; oy = 2.15 * sp; }
-          else { gname = "rest16th"; oy = 2.25 * sp; }
+          else if (base >= 0.5 - 1e-6) { gname = "rest8th"; oy = 2.0 * sp; }
+          else { gname = "rest16th"; oy = 2.0 * sp; }
           const bb = G[gname].bbox;
           const bw = (bb[2] - bb[0]) * sp;
-          const r = { glyph: gname, ox: cx - bw / 2, oy, d: e.d };
-          if (dotted) r.dot = [cx + bw / 2 + 0.15 * sp, oy + 0.55 * sp];
+          const r = { glyph: gname, ox: cx - (bb[0] + bb[2]) / 2 * sp, oy, d: e.d };
+          // 점은 보표선이 아니라 3번째 칸 한가운데(2.5sp)에, 쉼표 몸체 끝에서 0.28sp 띄워 선명하게 찍는다
+          if (dotted) r.dot = [cx + bw / 2 + 0.28 * sp, 2.5 * sp];
           rests.push(r);
         }
       }
@@ -335,17 +368,13 @@
       }
     }
 
-    // ties (같은 줄 안의 붙임줄: 마디 안/마디 넘어 다음 음이 같은 높이; 줄 넘어가는 붙임줄은 renderScore에서 반쪽씩 추가)
+    // ties (같은 줄 안의 붙임줄: 마디 안/마디 넘어 다음 음이 같은 높이; 줄 넘어가는 붙임줄은 addCrossSystemTies에서 반쪽씩 추가)
     const ties = [];
     for (let i = 0; i + 1 < notes.length; i++) {
       const n = notes[i], nx = notes[i + 1];
       if (!n.e.tie) continue;
       if (nx.e.p !== n.e.p) continue;
-      const up = n.up !== null ? n.up : (n.step < MIDDLE_STEP);
-      const side = up ? -1 : 1;
-      let tx1 = n.cx + 0.55 * sp, tx2 = nx.cx - 0.55 * sp;
-      if (tx2 - tx1 < 2) tx2 = tx1 + 2;
-      ties.push({ x1: tx1, x2: tx2, y: n.y + side * 0.30 * sp, cy: n.y + side * 1.15 * sp, side });
+      ties.push(makeTie(n, nx, sp));
     }
 
     // ink extents (계이름 줄 없음 — 현 번호는 위, 가사만 아래)
@@ -381,6 +410,10 @@
     for (const r of rests) {
       include(glyphBox(r.glyph, r.ox, r.oy, sp));
       if (r.dot) include([r.dot[0], r.dot[1] - 0.2 * sp, r.dot[0] + 0.4 * sp, r.dot[1] + 0.2 * sp]);
+    }
+    for (const t of ties) {
+      const apex = t.y + 0.75 * (t.cy - t.y);
+      include([t.x1, Math.min(t.y, apex) - 0.08 * sp, t.x2, Math.max(t.y, apex) + 0.08 * sp]);
     }
 
     // text baselines
@@ -500,10 +533,13 @@
       if (n.flagPos) out.push(glyphStr(n.flag, n.flagPos[0], Y(n.flagPos[1]), sp));
       if (n.dot) out.push(glyphStr("augmentationDot", n.dot[0], Y(n.dot[1]), sp));
     }
-    // ties
+    // ties — 가운데가 두툼하고 양끝이 가늘게 떨어지는 초승달형 곡선
     for (const t of (plan.ties || [])) {
-      const cxm = (t.x2 - t.x1);
-      out.push(`<path d="M ${f(t.x1)} ${f(Y(t.y))} C ${f(t.x1 + cxm * 0.25)} ${f(Y(t.cy))} ${f(t.x1 + cxm * 0.75)} ${f(Y(t.cy))} ${f(t.x2)} ${f(Y(t.y))}" fill="none" stroke="${INK}" stroke-width="0.8" stroke-linecap="round"/>`);
+      const len = t.x2 - t.x1;
+      const side = t.side || 1;
+      const thick = t.thick || 0.18 * sp;
+      const cyIn = t.cy - side * (thick / 0.75);
+      out.push(`<path d="M ${f(t.x1)} ${f(Y(t.y))} C ${f(t.x1 + len * 0.25)} ${f(Y(t.cy))} ${f(t.x1 + len * 0.75)} ${f(Y(t.cy))} ${f(t.x2)} ${f(Y(t.y))} C ${f(t.x2 - len * 0.25)} ${f(Y(cyIn))} ${f(t.x1 + len * 0.25)} ${f(Y(cyIn))} ${f(t.x1)} ${f(Y(t.y))} Z" fill="${INK}" stroke="${INK}" stroke-width="0.12" stroke-linejoin="round"/>`);
     }
     // string numbers (neighbor-aware shrink: 16분음표처럼 간격이 좁으면 숫자 크기를 줄인다)
     const byMeasureN = new Map();
@@ -585,17 +621,21 @@
     plans.forEach((p, pi) => p.notes.forEach(n => flatRefs.push({ pi, p, n })));
     for (let i = 0; i + 1 < flatRefs.length; i++) {
       const a = flatRefs[i], b = flatRefs[i + 1], sp = SP;
-      if (!a.n.e.tie || b.n.e.tiedTo !== undefined) { /* noop */ }
       if (!a.n.e.tie || b.n.e.p !== a.n.e.p || a.pi === b.pi) continue;
-      const ua = a.n.up !== null ? a.n.up : (a.n.step < MIDDLE_STEP);
-      const sa = ua ? -1 : 1;
-      let x1a = a.n.cx + 0.55 * sp, x2a = Math.max(x1a + 3, X1 - 0.10 * sp);
-      a.p.ties.push({ x1: x1a, x2: x2a, y: a.n.y + sa * 0.30 * sp, cy: a.n.y + sa * 1.15 * sp, side: sa });
-      const ub = b.n.up !== null ? b.n.up : (b.n.step < MIDDLE_STEP);
-      const sb = ub ? -1 : 1;
-      const x2b = b.n.cx - 0.55 * sp;
-      const x1b = Math.max(X0 + 0.10 * sp, Math.min(x2b - 2, X0 + 0.35 * sp));
-      b.p.ties.push({ x1: x1b, x2: x2b, y: b.n.y + sb * 0.30 * sp, cy: b.n.y + sb * 1.15 * sp, side: sb });
+      // 앞 줄 끝으로 이어지는 반쪽 곡선 — 줄 끝까지 여유 있게 뻗고 최소 0.9sp 폭을 확보
+      const sa = tieSideOf(a.n);
+      const x1a = a.n.cx + 0.40 * sp;
+      const x2a = Math.max(x1a + 0.9 * sp, X1 - 0.12 * sp);
+      const ya = a.n.y + sa * 0.45 * sp;
+      const archA = tieArch(x2a - x1a, sp);
+      a.p.ties.push({ x1: x1a, x2: x2a, y: ya, cy: ya + sa * archA, side: sa, thick: 0.18 * sp });
+      // 다음 줄 처음에서 이어지는 반쪽 곡선
+      const sb = tieSideOf(b.n);
+      const x2b = b.n.cx - 0.40 * sp;
+      const x1b = Math.max(X0 + 0.15 * sp, Math.min(x2b - 0.9 * sp, X0 + 0.45 * sp));
+      const yb = b.n.y + sb * 0.45 * sp;
+      const archB = tieArch(x2b - x1b, sp);
+      b.p.ties.push({ x1: x1b, x2: x2b, y: yb, cy: yb + sb * archB, side: sb, thick: 0.18 * sp });
     }
   }
 
@@ -706,6 +746,10 @@
       inc(glyphBox(r.glyph, r.ox, r.oy, sp));
       if (r.dot) inc([r.dot[0], r.dot[1] - 0.2 * sp, r.dot[0] + 0.4 * sp, r.dot[1] + 0.2 * sp]);
     }
+    for (const t of (plan.ties || [])) {
+      const apex = t.y + 0.75 * (t.cy - t.y);
+      inc([t.x1, Math.min(t.y, apex) - 0.08 * sp, t.x2, Math.max(t.y, apex) + 0.08 * sp]);
+    }
     let topExt = plan.numBase + 0.80 * NUM_FS;
     if (plan.notes.some(n => isPressString(n.e.string))) topExt = Math.max(topExt, plan.numBase + PRESS_TOP);
     if (plan.tempo) topExt = Math.max(topExt, plan.tempo.oy + 2.752 * sp);
@@ -723,17 +767,13 @@
   }
 
   // ---------- 사이트 설정 (정식 판매 전환 시 여기에 외부 결제 링크를 넣으면 구매 버튼이 활성화됩니다) ----------
-  // 예) "bundle-2026-12-20": "https://smartstore.naver.com/...",  purchase.song["dambae-agassi"]: "https://..."
+  // 예) "bundle-unified": "https://smartstore.naver.com/...",  purchase.song["blueming"]: "https://..."
   const SITE = {
-    pdfs: {
-      "2026-12-20": { file: "pdf/2026-12-20-가요OST-10곡.pdf", name: "2026-12-20-가요OST-10곡.pdf", label: "2026.12.20 악보집", pages: 38 },
-      "2026-12-19": { file: "pdf/2026-12-19-가요OST-10곡.pdf", name: "2026-12-19-가요OST-10곡.pdf", label: "2026.12.19 악보집", pages: 11 }
-    },
-    mrZip: { file: "mr/2026-12-20-MR-10곡.zip", name: "2026-12-20-MR-10곡.zip" },
+    pdf: { file: "pdf/12현-가야금-악보집-통합본.pdf", name: "12현-가야금-악보집-통합본.pdf", label: "12현 가야금 악보집 통합본 (30곡)", pages: 91 },
+    mrZip: { file: "mr/피아노-MR-20곡.zip", name: "피아노-MR-20곡.zip" },
     purchase: {
-      "bundle-2026-12-20": "",
-      "bundle-2026-12-19": "",
-      "mr-10": "",
+      "bundle-unified": "",
+      "mr-20": "",
       song: {}
     }
   };
@@ -778,13 +818,13 @@
     const listEl = byId("songList");
     const detailBody = byId("detailBody");
     const detailPane = byId("detailPane");
-    const tabsEl = byId("dateTabs");
+    const tabsEl = byId("genreTabs");
     const summaryEl = byId("listSummary");
     const doneCountEl = byId("doneCount");
     const searchEl = byId("searchInput");
     const toastEl = byId("toast");
-    const DATES = Array.from(new Set(SONGS.map(s => s.date))).sort().reverse();
-    const state = { date: DATES[0] || "2026-12-20", query: "", level: "all", kind: "all", currentId: null };
+    const GENRES = ["가요·발라드", "드라마·OST", "밴드·인디", "찬송가·CCM"];
+    const state = { genre: "all", query: "", level: "all", kind: "all", currentId: null };
     let toastTimer = null;
 
     function toast(msg) {
@@ -795,8 +835,8 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
     }
 
-    function dateLabel(d) { return String(d || "").slice(5).replace("-", "."); }
-    function songsOn(date) { return date === "all" ? SONGS.slice() : SONGS.filter(s => s.date === date); }
+    function songNo(s) { return String(SONGS.indexOf(s) + 1).padStart(2, "0"); }
+    function songsIn() { return state.genre === "all" ? SONGS.slice() : SONGS.filter(s => s.genre === state.genre); }
     function isMobile() {
       try {
         if (window.matchMedia) return window.matchMedia("(max-width: 979px)").matches;
@@ -805,48 +845,50 @@
     }
 
     function visibleSongs() {
-      return songsOn(state.date).filter(s => {
+      return songsIn().filter(s => {
         const diff = String(s.difficulty || "");
         if (state.level !== "all" && diff.indexOf(state.level) < 0) return false;
         if (state.kind === "duet" && !s.measures2) return false;
         if (state.kind === "single" && s.measures2) return false;
         if (state.query) {
           const q = state.query.toLowerCase();
-          const hay = [s.title, s.artist, s.sub].join(" ").toLowerCase();
+          const hay = [s.title, s.artist, s.sub, s.genre || ""].join(" ").toLowerCase();
           if (hay.indexOf(q) < 0) return false;
         }
         return true;
       });
     }
 
-    // ----- 날짜 탭 -----
+    // ----- 장르 탭 -----
     function renderTabs() {
       if (!tabsEl) return;
       tabsEl.innerHTML = "";
-      const items = DATES.map((d, i) => ({ key: d, label: `${dateLabel(d)}${i === 0 ? " · 최신" : ""} (${songsOn(d).length}곡)` }));
-      items.push({ key: "all", label: `전체 (${SONGS.length}곡)` });
+      const items = [{ key: "all", label: `전체 ${SONGS.length}곡` }].concat(GENRES.map(g => {
+        const n = SONGS.filter(s => s.genre === g).length;
+        return { key: g, label: n ? `${g} ${n}곡` : `${g} · 예정` };
+      }));
       items.forEach(it => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "date-tab" + (it.key === state.date ? " on" : "");
+        b.className = "date-tab" + (it.key === state.genre ? " on" : "");
         b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", it.key === state.date ? "true" : "false");
+        b.setAttribute("aria-selected", it.key === state.genre ? "true" : "false");
         b.textContent = it.label;
-        b.addEventListener("click", () => setDate(it.key));
+        b.addEventListener("click", () => setGenre(it.key));
         tabsEl.appendChild(b);
       });
     }
 
-    function setDate(d, rerender) {
-      if (!d || state.date === d) return;
-      state.date = d;
+    function setGenre(g, rerender) {
+      if (!g || state.genre === g) return;
+      state.genre = g;
       renderTabs();
       if (rerender !== false) renderList();
     }
 
     function updateSummary() {
       if (!summaryEl) return;
-      const all = songsOn(state.date);
+      const all = songsIn();
       const shown = visibleSongs().length;
       const doneN = all.filter(s => isDone(s.id)).length;
       summaryEl.textContent = `표시 ${shown}곡 · 연주 완료 ${doneN}/${all.length}곡`;
@@ -860,7 +902,11 @@
       if (!list.length) {
         const empty = document.createElement("div");
         empty.className = "list-empty";
-        empty.innerHTML = "조건에 맞는 곡이 없어요.<br>검색어나 필터를 바꿔 보세요.";
+        if (state.genre === "찬송가·CCM") {
+          empty.innerHTML = "<b>찬송가·CCM 곡은 곧 추가됩니다 🎶</b>교회에서 부르기 좋은 찬송가와 CCM을 쉬운 12현 가야금 악보로 준비하고 있어요. 조금만 기다려 주세요!";
+        } else {
+          empty.innerHTML = "조건에 맞는 곡이 없어요.<br>검색어나 필터를 바꿔 보세요.";
+        }
         listEl.appendChild(empty);
         updateSummary();
         return;
@@ -876,7 +922,7 @@
         row.setAttribute("aria-label", `${s.title} 악보 열기`);
         row.setAttribute("aria-current", s.id === state.currentId ? "true" : "false");
         row.innerHTML = `
-          <span class="song-no">${String(i + 1).padStart(2, "0")}</span>
+          <span class="song-no">${songNo(s)}</span>
           <div class="song-main">
             <div class="song-top">
               <span class="song-title">${esc(s.title)}</span>
@@ -884,7 +930,7 @@
               ${done ? '<span class="tag tag-done">완료</span>' : ''}
             </div>
             <div class="song-sub">${esc(s.artist)}</div>
-            <div class="song-meta">${state.date === "all" ? dateLabel(s.date) + " · " : ""}${esc(s.meter)} · ${esc(s.tempo)} · ${esc(s.difficulty)}</div>
+            <div class="song-meta">${state.genre === "all" ? esc(s.genre || "") + " · " : ""}${esc(s.meter)} · ${esc(s.tempo)} · ${esc(s.difficulty)}</div>
           </div>
           <button class="check${done ? " on" : ""}" type="button" aria-label="${esc(s.title)} 연주 완료 ${done ? "해제" : "체크"}" aria-pressed="${done ? "true" : "false"}">${checkSvg(done)}</button>`;
         row.addEventListener("click", ev => {
@@ -918,11 +964,11 @@
       b.setAttribute("aria-pressed", d ? "true" : "false");
     }
 
-    function updateDoneCount(date) {
+    function updateDoneCount() {
       if (!doneCountEl) return;
-      const day = songsOn(date);
-      const n = day.filter(x => isDone(x.id)).length;
-      doneCountEl.textContent = `연주 완료 ${n} / ${day.length}곡`;
+      const list = songsIn();
+      const n = list.filter(x => isDone(x.id)).length;
+      doneCountEl.textContent = list.length ? `연주 완료 ${n} / ${list.length}곡` : "";
     }
 
     // ----- 빈 상세 화면 (데스크톱) -----
@@ -936,8 +982,8 @@
             <circle class="lg-seal" cx="32" cy="30" r="4.4"/>
           </svg>
           <h3>곡을 선택해 주세요</h3>
-          <p>왼쪽 목록에서 곡을 고르면 오선보 악보와 피아노 MR 반주, PDF 내려받기가 여기에 나타나요.</p>
-          <button class="btn primary" type="button" id="pickFirst">최신 10곡 첫 곡 보기</button>
+          <p>왼쪽 목록에서 곡을 고르면 오선보 악보와 피아노 MR 반주, 통합본 PDF 내려받기가 여기에 나타나요.</p>
+          <button class="btn primary" type="button" id="pickFirst">첫 곡 보기</button>
         </div>`;
       const b = byId("pickFirst");
       if (b) b.addEventListener("click", () => {
@@ -954,9 +1000,9 @@
         <div class="mr-card mr-empty">
           <div class="mr-head">
             <div class="mr-title-wrap"><span class="mr-dot"></span><span class="mr-title">피아노 MR 반주</span></div>
-            <span class="mr-meta">12.19 악보집</span>
+            <span class="mr-meta">아직 없음</span>
           </div>
-          <div class="mr-note" style="margin-top:8px">피아노 MR은 2026.12.20 최신 10곡에 맞춰 제작되었어요. 최신 10곡에서 MR을 함께 들어 보세요.</div>
+          <div class="mr-note" style="margin-top:8px">이 곡은 아직 피아노 MR 반주가 없어요. 2중주 20곡에는 피아노 MR 반주가 함께 준비되어 있어요.</div>
         </div>`;
       }
       const mm = Math.floor(mr.dur / 60), ss = String(Math.round(mr.dur % 60)).padStart(2, "0");
@@ -974,7 +1020,7 @@
             <div class="mr-note">첫 1마디(4박)는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.</div>
             <div class="mr-links">
               <a class="text-link" href="${href}" download="${esc(fname)}">이 곡 MP3 내려받기</a>
-              <a class="text-link" href="${zipHref}" download="${esc(SITE.mrZip.name)}">10곡 ZIP 전체</a>
+              <a class="text-link" href="${zipHref}" download="${esc(SITE.mrZip.name)}">MR 20곡 ZIP 전체</a>
             </div>
           </div>
         </div>`;
@@ -985,21 +1031,18 @@
       const s = SONGS.find(x => x.id === id);
       if (!s) return;
       opts = opts || {};
-      if (state.date !== "all" && state.date !== s.date) { state.date = s.date; renderTabs(); }
+      if (state.genre !== "all" && state.genre !== s.genre) { state.genre = "all"; renderTabs(); }
       state.currentId = id;
       const isDuet = !!s.measures2;
-      const pdf = SITE.pdfs[s.date];
+      const pdf = SITE.pdf;
       const mr = MR_INFO[s.id];
-      const dayList = songsOn(s.date);
-      const idx = dayList.indexOf(s);
       const done = isDone(id);
-      const doneN = dayList.filter(x => isDone(x.id)).length;
       const list = visibleSongs();
       const inList = list.indexOf(s) >= 0;
-      const nav = inList ? list : dayList;
+      const nav = inList ? list : songsIn();
       const ni = nav.indexOf(s);
       const pdfHref = pdf ? encodeURI(pdf.file) : "";
-      const dateTxt = s.date === DATES[0] ? `${dateLabel(s.date)} 최신판` : `${dateLabel(s.date)}판`;
+      const noTxt = `${songNo(s)} / ${SONGS.length}${s.genre ? " · " + s.genre : ""}`;
       const partsHtml = isDuet ? `
         <div class="part-tabs" role="tablist" aria-label="악보 보기 선택">
           <button type="button" class="part-tab on" data-mode="duet" role="tab" aria-selected="true">2중주 전체</button>
@@ -1013,7 +1056,7 @@
       detailBody.innerHTML = `
         <article class="detail" aria-live="polite">
           <header class="d-head">
-            <div class="d-no">${String(idx + 1).padStart(2, "0")} · ${dateTxt}</div>
+            <div class="d-no">${esc(noTxt)}</div>
             <h2 class="d-title">${esc(s.title)}</h2>
             <div class="d-artist">${esc(s.artist)}</div>
             ${s.sub ? `<div class="d-sub">${esc(s.sub)}</div>` : ""}
@@ -1026,8 +1069,8 @@
           </header>
 
           <div class="d-actions">
-            ${pdf ? `<a class="btn primary" href="${pdfHref}" download="${esc(pdf.name)}">PDF 악보 내려받기</a>
-            <a class="btn" href="${pdfHref}" target="_blank" rel="noopener">PDF 새 창에서 보기</a>` : ""}
+            ${pdf ? `<a class="btn primary" href="${pdfHref}" download="${esc(pdf.name)}">통합본 PDF 내려받기</a>
+            <a class="btn" href="${pdfHref}" target="_blank" rel="noopener noreferrer">PDF 새 창에서 보기</a>` : ""}
             <button class="btn" type="button" id="zoomBtn">크게 보기</button>
             <button class="btn done-btn${done ? " on" : ""}" type="button" id="doneBtn" aria-pressed="${done ? "true" : "false"}">${done ? "연주 완료 ✓" : "연주 완료 표시"}</button>
           </div>
@@ -1039,7 +1082,7 @@
           <div class="score-card">
             <div class="score-scroll" id="scoreScroll">${renderScore(s, isDuet ? "duet" : "single")}</div>
           </div>
-          ${pdf ? `<div class="pdf-hint">이 곡은 <b>${esc(pdf.label)}</b>(10곡 묶음 PDF · ${pdf.pages}쪽)에 수록되어 있어요. <a class="text-link" href="${pdfHref}" download="${esc(pdf.name)}">PDF 내려받기</a></div>` : ""}
+          ${pdf ? `<div class="pdf-hint">이 곡은 <b>${esc(pdf.label)}</b>(30곡 · ${pdf.pages}쪽)에 수록되어 있어요. <a class="text-link" href="${pdfHref}" download="${esc(pdf.name)}">통합본 PDF 내려받기</a></div>` : ""}
 
           <div class="tip-card">
             <div class="tip-label">연주 팁</div>
@@ -1069,7 +1112,7 @@
       if (doneBtn) doneBtn.addEventListener("click", () => {
         setDone(id, !isDone(id));
         syncDoneButton();
-        updateDoneCount(s.date);
+        updateDoneCount();
         renderList();
       });
       const zoomBtn = byId("zoomBtn");
@@ -1108,7 +1151,7 @@
       if (next && !next.disabled) next.addEventListener("click", () => openSong(nav[ni + 1].id, true));
 
       applyBuyButtons(detailBody);
-      updateDoneCount(s.date);
+      updateDoneCount();
       renderList();
 
       if (isMobile()) scrollToPane(detailPane);
@@ -1157,7 +1200,7 @@
       el.addEventListener("click", ev => {
         ev.preventDefault();
         const target = el.dataset.scroll;
-        if (el.dataset.gotoDate) setDate(el.dataset.gotoDate);
+        if (el.dataset.gotoGenre) setGenre(el.dataset.gotoGenre);
         if (target === "top") {
           window.scrollTo({ top: 0, behavior: "smooth" });
           try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -1230,7 +1273,7 @@
       if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView(), 0);
     }
 
-    window.__site = { openSong, closeDetail, visibleSongs, getState: () => state, SITE };
+    window.__site = { openSong, closeDetail, visibleSongs, setGenre, getState: () => state, SITE };
   }
 
   // 오프라인 검수용 (페이지 동작에는 영향 없음)

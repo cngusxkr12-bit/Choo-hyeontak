@@ -1,35 +1,36 @@
-# 12현 가야금 악보 · MR 스토어 — 독립 웹사이트 패키지
+# 야금야금 가야금 스튜디오 — 12현 가야금 악보집 통합본 (웹사이트)
 
-`gayageum-scores/website/` 폴더는 정적 호스팅(GitHub Pages, Netlify, Vercel, 개인 서버 등)에 그대로 올려서
+`사이트` 폴더는 정적 호스팅(GitHub Pages, Netlify, Vercel, 개인 서버 등)에 그대로 올려서
 바로 쓸 수 있는 **독립 웹사이트**입니다. 서버 코드나 빌드 과정 없이 `index.html`만 열면 동작합니다.
 
 ## 폴더 구성
 
 ```
 website/
-├── index.html                          홈 · 스토어 · 악보 라이브러리 (SPA, 해시 라우팅)
-├── score.js                            오선보 렌더러 + 사이트 화면 동작 + 판매 설정(SITE)
-├── songs.js                            곡 데이터 20곡 (2026.12.19 · 2026.12.20)
-├── bravura.js                          Bravura SMuFL 글리프 외곽선
-├── assets/favicon.svg                  파비콘
+├── index.html                              홈 · 스토어 · 악보 라이브러리 (SPA, 해시 라우팅)
+├── score.js                                오선보 렌더러 + 사이트 화면 동작 + 판매 설정(SITE)
+├── songs.js                                곡 데이터 30곡 (장르별: 가요·발라드 17 / 드라마·OST 4 / 밴드·인디 9)
+├── bravura.js                              Bravura SMuFL 글리프 외곽선
+├── v2-a.js                                 스티키 미니 오디오 컨트롤 보완 레이어
+├── assets/favicon.svg                      파비콘
 ├── pdf/
-│   ├── 2026-12-19-가요OST-10곡.pdf      11쪽 · 10곡 단선율
-│   └── 2026-12-20-가요OST-10곡.pdf      38쪽 · 10곡 2중주 긴 버전
+│   └── 12현-가야금-악보집-통합본.pdf         91쪽 · 30곡 (2중주 20곡 + 단선율 10곡)
 └── mr/
-    ├── 01-담배가게아가씨-MR.mp3 … 10-밤이깊었네-MR.mp3   피아노 MR 10곡 (개별 재생/내려받기)
-    ├── 2026-12-20-MR-10곡.zip           MR 10곡 묶음 (약 22MB)
-    └── 00-오늘의-MR-안내.txt            MR 안내문
+    ├── 01-Blueming-MR.mp3 … 10-밤이깊었네-MR.mp3   피아노 MR 20곡 (개별 재생/내려받기)
+    ├── 피아노-MR-20곡.zip                   MR 20곡 묶음 (약 53MB)
+    └── 00-MR-안내.txt                       MR 안내문
 ```
 
 ## 주요 기능
 
 - **모바일 1단 / PC·태블릿 2단 대시보드**: 980px 이상에서는 왼쪽 곡 목록·필터 + 오른쪽 악보·MR 플레이어가
   나란히 보이고, 그 아래에서는 목록 ↔ 상세가 한 화면씩 전환됩니다.
-- **검색·필터**: 날짜(12.20 최신 / 12.19 / 전체), 난이도(초급·중급·고급), 구성(2중주·단선율), 곡·아티스트 검색.
+- **장르별 탭**: 전체 / 가요·발라드 / 드라마·OST / 밴드·인디 / 찬송가·CCM(곧 추가 — 곡이 준비되면 채워집니다).
+- **검색·필터**: 난이도(초급·중급·고급), 구성(2중주·단선율), 곡·아티스트·장르 검색.
 - **오선보 뷰어**: 2중주 전체 / 가야금 1 / 가야금 2 전환, 크게 보기(가로 스크롤), 연주 완료 체크(브라우저 localStorage).
-- **PDF 내려받기**: 상단 상품 카드와 곡 상세 화면에서 해당 날짜의 10곡 묶음 PDF를 바로 내려받거나 새 창에서 엽니다.
-- **MR 재생·내려받기**: 곡 상세의 오디오 플레이어로 재생, 곡별 MP3 내려받기, 10곡 ZIP 전체 내려받기.
-- **결제·구매 버튼 자리**: 상품 카드 3곳과 곡별 상세 1곳에 "구매 링크 연결 예정" 버튼이 있습니다.
+- **통합본 PDF 내려받기**: 상단 상품 카드와 모든 곡 상세에서 30곡 통합본 PDF(91쪽)를 바로 내려받거나 새 창에서 엽니다.
+- **MR 재생·내려받기**: 곡 상세의 오디오 플레이어와 스티키 미니 컨트롤로 재생, 곡별 MP3 내려받기, 20곡 ZIP 전체 내려받기.
+- **결제·구매 버튼 자리**: 상품 카드 2곳과 곡별 상세 1곳에 "구매 링크 연결 예정" 버튼이 있습니다.
   링크를 넣기 전에는 누르면 안내 토스트가 뜹니다.
 
 ## 판매 링크 연결 방법 (정식 판매 전환 시)
@@ -41,11 +42,10 @@ website/
 const SITE = {
   ...
   purchase: {
-    "bundle-2026-12-20": "https://smartstore.naver.com/...",  // 12.20 악보집 상품 카드
-    "bundle-2026-12-19": "",                                   // 12.19 악보집 상품 카드
-    "mr-10": "",                                               // 피아노 MR 10곡 상품 카드
+    "bundle-unified": "https://smartstore.naver.com/...",  // 통합본 30곡 상품 카드
+    "mr-20": "",                                            // 피아노 MR 20곡 상품 카드
     song: {
-      "dambae-agassi": "https://..."                           // 곡별 단품 구매 버튼 (id는 songs.js 기준)
+      "blueming": "https://..."                             // 곡별 단품 구매 버튼 (id는 songs.js 기준)
     }
   }
 };
@@ -55,27 +55,16 @@ const SITE = {
 
 ## 배포 방법 (정적 호스팅)
 
-1. **GitHub Pages**: 빈 저장소를 만들고 이 폴더의 내용을 그대로 올린 뒤 `Settings → Pages → Deploy from a branch(main / root)`.
-2. **Netlify**: [app.netlify.com/drop](https://app.netlify.com/drop)에 `gayageum-website-deploy.zip`을 끌어다 놓으면 바로 주소가 생깁니다.
+1. **GitHub Pages**: 이 폴더의 내용을 저장소 루트에 올린 뒤 `Settings → Pages → Deploy from a branch(main / root)`.
+2. **Netlify**: [app.netlify.com/drop](https://app.netlify.com/drop)에 폴더를 끌어다 놓으면 바로 주소가 생깁니다.
 3. **Vercel**: 프로젝트를 Import하고 Framework Preset을 `Other`, Output Directory를 `.`(루트)로 두면 됩니다.
-4. **개인 서버 · 카페24 · 가비아**: `gayageum-website-deploy.zip`을 압축 해제해 웹 문서 루트(예: `public_html`)에 업로드합니다.
-
-배포용 ZIP(`../gayageum-website-deploy.zip`)은 이 폴더의 내용을 ZIP 루트에 바로 펼쳐 놓은 형태입니다.
-
-## 로컬에서 미리 보기
-
-```bash
-cd gayageum-scores/website
-python3 -m http.server 8000
-# 브라우저에서 http://localhost:8000 열기
-```
+4. **개인 서버 · 카페24 · 가비아**: 이 폴더의 내용을 압축해 웹 문서 루트(예: `public_html`)에 업로드합니다.
 
 ## 내용을 바꿀 때
 
-- **곡 추가·교체**: `songs.js`(곡 데이터)와 `mr/`의 MP3, `pdf/`의 PDF를 바꾸고 `score.js`의 `MR_INFO`,
-  `SITE.pdfs`를 맞춰 주세요.
-- **기존 미니앱과 원본 파일**: `../app/`(피클 미니앱)과 `../2026-12-19-*.pdf`, `../2026-12-20-*.pdf`,
-  `../mr/2026-12-20/` 원본은 이 웹사이트와 별개로 그대로 보존되어 있습니다.
+- **곡 추가·교체**: `songs.js`(곡 데이터, `genre` 필드 포함)와 `mr/`의 MP3, `pdf/`의 PDF를 바꾸고
+  `score.js`의 `MR_INFO`, `SITE.pdf`, `SITE.mrZip`을 맞춰 주세요. `score.js`의 장르 목록 `GENRES`도 함께 확인합니다.
+- 표지·안내 문구의 쪽수(`91쪽`)는 통합본 PDF를 다시 만들 때 함께 맞춰 주세요.
 
 ## 저작권 참고
 
