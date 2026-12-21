@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F4EE">
+<meta name="theme-color" content="#6B293B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="야금야금">
 <meta name="description" content="야금야금 스튜디오 — OST, CCM, 가요 등 다양한 곡을 12현 가야금으로. 가요·발라드, 드라마·OST, 밴드·인디, 찬송가·CCM 40곡을 곡별 PDF와 피아노 반주 MR로 만나 보세요.">
 <meta property="og:title" content="야금야금 가야금 스튜디오 · 12현 가야금 악보 전문몰">
 <meta property="og:description" content="OST, CCM, 가요 등 다양한 곡을 12현 가야금으로. 곡별 오선보 PDF와 피아노 반주 MR, 배속·A-B 반복 연습 플레이어.">
 <meta property="og:type" content="website">
 <title>야금야금 가야금 스튜디오 · 12현 가야금 악보 전문몰</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <style>
 /* =========================================================
    야금야금 가야금 스튜디오 — 12현 가야금 악보 전문몰
@@ -709,6 +715,38 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
 .inq-actions .btn { min-height: 40px; font-size: 12.5px; }
 .inq-actions .btn:first-child { margin-right: auto; }
 
+/* ---------- 앱 설치 (PWA) ---------- */
+.heroInstall {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 22px;
+  padding: 11px 17px;
+  border: 1px solid rgba(255, 250, 245, .45);
+  border-radius: 5px;
+  background: rgba(255, 250, 245, .09);
+  color: #fffaf5;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.01em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+.heroInstall:hover { background: rgba(255, 250, 245, .2); border-color: #fffaf5; }
+.heroInstall svg { width: 15px; height: 15px; flex: none; }
+.modal-install { width: min(430px, 100%); }
+.install-lead { margin: 0 0 16px; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+.install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.install-steps li { display: flex; align-items: flex-start; gap: 11px; font-size: 13px; line-height: 1.65; color: var(--ink); }
+.step-num { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; }
+.step-text small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.step-text svg { width: 16px; height: 16px; vertical-align: -3px; margin: 0 2px; color: var(--accent-deep); }
+.foot-install { border: 0; background: none; padding: 0; font: inherit; font-size: inherit; cursor: pointer; }
+
 /* ---------- toast ---------- */
 .toast {
   position: fixed;
@@ -979,6 +1017,7 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
     <div class="foot-meta">
       <p>곡별 PDF 40종 · 피아노 MR 40곡 · 2중주 26곡 / 단선율 14곡</p>
       <p>회원가입 · 결제 미연동 (무료 체험 기간)</p>
+      <p><button class="text-link foot-install" type="button" data-install-app hidden>앱으로 설치하기</button></p>
       <p>© 2026 야금야금 가야금 스튜디오</p>
     </div>
   </div>
@@ -1057,11 +1096,37 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
   </div>
 </div>
 
+<!-- ================= APP INSTALL GUIDE (PWA) ================= -->
+<div class="modal-backdrop" id="installBackdrop" hidden>
+  <div class="modal modal-install" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="modal-head">
+      <div>
+        <p class="kicker">Install App</p>
+        <h2 id="installTitle">홈 화면에 앱으로 설치</h2>
+      </div>
+      <button class="icon-close" id="installClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="install-lead">주소창 없이 앱처럼 열리고, 홈 화면 아이콘을 누르면 바로 시작돼요.</p>
+      <ol class="install-steps" id="installStepsIos" hidden>
+        <li><span class="step-num">1</span><span class="step-text">Safari 아래쪽 <b>공유 버튼</b> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V4m0 0L7 7m3-3l3 3M5 10v6h10v-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>을 누르세요.<small>아이패드는 오른쪽 위에 있어요.</small></span></li>
+        <li><span class="step-num">2</span><span class="step-text">메뉴에서 <b>'홈 화면에 추가'</b>를 선택하세요.</span></li>
+        <li><span class="step-num">3</span><span class="step-text">오른쪽 위 <b>'추가'</b>를 누르면 홈 화면에 야금야금 아이콘이 생겨요.</span></li>
+      </ol>
+      <ol class="install-steps" id="installStepsOther" hidden>
+        <li><span class="step-num">1</span><span class="step-text">브라우저 주소창 옆 <b>메뉴(⋮)</b>를 여세요.</span></li>
+        <li><span class="step-num">2</span><span class="step-text"><b>'앱 설치'</b> 또는 <b>'홈 화면에 추가'</b>를 선택하세요.</span></li>
+        <li><span class="step-num">3</span><span class="step-text"><b>'설치'</b>를 누르면 홈 화면에 야금야금 아이콘이 생겨요.</span></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="bravura.js"></script>
 <script src="songs.js"></script>
 <script src="score.js"></script>
 <script src="shop.js"></script>
-<script id="genre-store-js">(function(){function q(s){return document.querySelector(s)}function A(){return Array.from(window.GAYAGEUM_SONGS||[])}var g="all",saved=new Set(JSON.parse(localStorage.getItem("genreSaved")||"[]"));function draw(){var a=A(),gs=["all"].concat(Array.from(new Set(a.map(function(s){return s.genre}).filter(Boolean))));q("#genreTabs").innerHTML=gs.map(function(x){return "<button class='"+(x===g?"on":"")+"' data-g='"+x+"'>"+(x==="all"?"전체":x)+"</button>"}).join("");var t=(q("#genreSearch").value||"").toLowerCase().replace(/\s/g,""),r=a.filter(function(s){return(g==="all"||s.genre===g)&&(s.title+" "+s.artist+" "+(s.genre||"")).toLowerCase().replace(/\s/g,"").indexOf(t)>=0});q("#genreResult").textContent=r.length+"곡 · 장르별 악보";q("#genreGrid").innerHTML=r.map(function(s,i){return "<article class='genreCard'><a href='#song/"+encodeURIComponent(s.id)+"' data-s='"+s.id+"'><div class='genreCover'><div class='genrePaper'><small>YAGEUM YAGEUM · "+String(i+1).padStart(2,"0")+"</small><strong>"+s.title.split(" (")[0]+"</strong><span>"+(s.artist||"").split(" (")[0]+"</span><span>"+(s.measures2?"2중주":"단선율")+" · "+(s.meter||"")+"</span></div></div><h3>"+s.title.split(" (")[0]+"</h3><div class='genreMeta'>"+(s.artist||"").split(" (")[0]+" · "+(s.measures2?"2중주":"단선율")+"</div><div class='genrePrice'>곡별 판매 · PDF</div></a><button class='genreHeart' data-save='"+s.id+"'>"+(saved.has(s.id)?"♥":"♡")+"</button></article>"}).join("")}function init(){if(!window.GAYAGEUM_SONGS)return setTimeout(init,100);q("main").insertAdjacentHTML("afterbegin","<section id='genreStore'><section id='genreHero'><div><small>YAGEUM YAGEUM / GAYAGEUM STUDIO</small><h1>야금야금 스튜디오</h1><p class='heroLead'>OST, CCM, 가요 등 다양한 곡을 가야금으로</p><p class='heroSub'>가야금 연주자가 직접 고른 악보와 피아노 반주</p></div></section><section class='genreCatalog'><div class='genreHead'><h2>악보 SHOP</h2><input id='genreSearch' placeholder='곡명·아티스트 검색'></div><div id='genreTabs' class='genreTabs'></div><div id='genreResult'></div><div id='genreGrid' class='genreGrid'></div></section></section>");draw();q("#genreSearch").oninput=draw;q("#genreTabs").onclick=function(e){if(e.target.dataset.g){g=e.target.dataset.g;draw()}};q("#genreGrid").onclick=function(e){var b=e.target.closest("[data-save]");if(b){e.preventDefault();saved.has(b.dataset.save)?saved.delete(b.dataset.save):saved.add(b.dataset.save);localStorage.setItem("genreSaved",JSON.stringify(Array.from(saved)));draw()}var s=e.target.closest("[data-s]");if(s){e.preventDefault();location.hash="#song/"+s.dataset.s}};window.addEventListener("hashchange",function(){if(location.hash.indexOf("#song/")===0){document.body.classList.add("genre-detail");setTimeout(function(){if(window.__site)__site.openSong(decodeURIComponent(location.hash.slice(6)),false,{scroll:true})},100)}else{document.body.classList.remove("genre-detail")}})}setTimeout(init,700)})();</script></body>
+<script id="genre-store-js">(function(){function q(s){return document.querySelector(s)}function A(){return Array.from(window.GAYAGEUM_SONGS||[])}var g="all",saved=new Set(JSON.parse(localStorage.getItem("genreSaved")||"[]"));function draw(){var a=A(),gs=["all"].concat(Array.from(new Set(a.map(function(s){return s.genre}).filter(Boolean))));q("#genreTabs").innerHTML=gs.map(function(x){return "<button class='"+(x===g?"on":"")+"' data-g='"+x+"'>"+(x==="all"?"전체":x)+"</button>"}).join("");var t=(q("#genreSearch").value||"").toLowerCase().replace(/\s/g,""),r=a.filter(function(s){return(g==="all"||s.genre===g)&&(s.title+" "+s.artist+" "+(s.genre||"")).toLowerCase().replace(/\s/g,"").indexOf(t)>=0});q("#genreResult").textContent=r.length+"곡 · 장르별 악보";q("#genreGrid").innerHTML=r.map(function(s,i){return "<article class='genreCard'><a href='#song/"+encodeURIComponent(s.id)+"' data-s='"+s.id+"'><div class='genreCover'><div class='genrePaper'><small>YAGEUM YAGEUM · "+String(i+1).padStart(2,"0")+"</small><strong>"+s.title.split(" (")[0]+"</strong><span>"+(s.artist||"").split(" (")[0]+"</span><span>"+(s.measures2?"2중주":"단선율")+" · "+(s.meter||"")+"</span></div></div><h3>"+s.title.split(" (")[0]+"</h3><div class='genreMeta'>"+(s.artist||"").split(" (")[0]+" · "+(s.measures2?"2중주":"단선율")+"</div><div class='genrePrice'>곡별 판매 · PDF</div></a><button class='genreHeart' data-save='"+s.id+"'>"+(saved.has(s.id)?"♥":"♡")+"</button></article>"}).join("")}function init(){if(!window.GAYAGEUM_SONGS)return setTimeout(init,100);q("main").insertAdjacentHTML("afterbegin","<section id='genreStore'><section id='genreHero'><div><small>YAGEUM YAGEUM / GAYAGEUM STUDIO</small><h1>야금야금 스튜디오</h1><p class='heroLead'>OST, CCM, 가요 등 다양한 곡을 가야금으로</p><p class='heroSub'>가야금 연주자가 직접 고른 악보와 피아노 반주</p><button class='heroInstall' id='pwaInstallBtn' type='button' data-install-app hidden><svg viewBox='0 0 20 20' aria-hidden='true'><path d='M10 3v9m0 0L6.5 8.5M10 12l3.5-3.5M4 15.5h12' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg><span data-install-label>앱 설치</span></button></div></section><section class='genreCatalog'><div class='genreHead'><h2>악보 SHOP</h2><input id='genreSearch' placeholder='곡명·아티스트 검색'></div><div id='genreTabs' class='genreTabs'></div><div id='genreResult'></div><div id='genreGrid' class='genreGrid'></div></section></section>");draw();q("#genreSearch").oninput=draw;q("#genreTabs").onclick=function(e){if(e.target.dataset.g){g=e.target.dataset.g;draw()}};q("#genreGrid").onclick=function(e){var b=e.target.closest("[data-save]");if(b){e.preventDefault();saved.has(b.dataset.save)?saved.delete(b.dataset.save):saved.add(b.dataset.save);localStorage.setItem("genreSaved",JSON.stringify(Array.from(saved)));draw()}var s=e.target.closest("[data-s]");if(s){e.preventDefault();location.hash="#song/"+s.dataset.s}};window.addEventListener("hashchange",function(){if(location.hash.indexOf("#song/")===0){document.body.classList.add("genre-detail");setTimeout(function(){if(window.__site)__site.openSong(decodeURIComponent(location.hash.slice(6)),false,{scroll:true})},100)}else{document.body.classList.remove("genre-detail")}})}setTimeout(init,700)})();</script></body>
 </html>

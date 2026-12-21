@@ -995,3 +995,112 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+// ---------- PWA: 서비스워커 등록 · 앱 설치 버튼/안내 (iOS Safari · Android/Chrome) ----------
+(function () {
+  "use strict";
+
+  // 서비스워커 등록 (앱 셸 네트워크 우선 캐시 → 빠른 실행 · 오프라인 기본 화면)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
+  var deferredPrompt = null;
+  var installed = false;
+  var ua = navigator.userAgent || "";
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+
+  function byId(id) { return document.getElementById(id); }
+
+  function showToast(msg) {
+    var el = byId("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2800);
+  }
+
+  function updateInstallUI() {
+    var buttons = document.querySelectorAll("[data-install-app]");
+    var show = !installed && !isStandalone && !!(deferredPrompt || isIOS);
+    var text = deferredPrompt ? "앱 설치" : (isIOS ? "홈 화면에 추가" : "앱 설치");
+    for (var i = 0; i < buttons.length; i++) {
+      var btn = buttons[i];
+      if (btn.hidden === show) btn.hidden = !show;
+      var label = btn.querySelector("[data-install-label]");
+      if (label && label.textContent !== text) label.textContent = text;
+    }
+  }
+
+  function openGuide() {
+    var bd = byId("installBackdrop");
+    if (!bd) return;
+    var ios = byId("installStepsIos"), other = byId("installStepsOther");
+    if (ios) ios.hidden = !isIOS;
+    if (other) other.hidden = isIOS;
+    bd.hidden = false;
+    document.body.classList.add("no-scroll");
+  }
+
+  function closeGuide() {
+    var bd = byId("installBackdrop");
+    if (!bd || bd.hidden) return;
+    bd.hidden = true;
+    var inq = byId("inquiryBackdrop");
+    if (!inq || inq.hidden) document.body.classList.remove("no-scroll");
+  }
+
+  function onInstallClick() {
+    if (deferredPrompt) {
+      var ev = deferredPrompt;
+      deferredPrompt = null;
+      try { ev.prompt(); } catch (e) {}
+      if (ev.userChoice && ev.userChoice.then) {
+        ev.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") showToast("홈 화면에 앱을 설치하고 있어요.");
+          updateInstallUI();
+        }).catch(function () { updateInstallUI(); });
+      } else {
+        updateInstallUI();
+      }
+      return;
+    }
+    openGuide();
+  }
+
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    deferredPrompt = ev;
+    updateInstallUI();
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    installed = true;
+    updateInstallUI();
+    showToast("홈 화면에 야금야금 앱이 설치되었어요.");
+  });
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("[data-install-app]") : null;
+    if (target) { ev.preventDefault(); onInstallClick(); return; }
+    var bd = byId("installBackdrop");
+    if (bd && !bd.hidden) {
+      if (ev.target === bd || (ev.target && ev.target.closest && ev.target.closest("#installClose"))) closeGuide();
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") closeGuide();
+  });
+
+  // 상점 히어로 버튼은 다른 스크립트가 나중에 끼워 넣으므로 main 의 자식 변화를 지켜본다.
+  var main = document.querySelector("main");
+  if (main && window.MutationObserver) {
+    new MutationObserver(updateInstallUI).observe(main, { childList: true });
+  }
+  updateInstallUI();
+})();

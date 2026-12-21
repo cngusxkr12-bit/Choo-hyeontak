@@ -1,0 +1,27 @@
+{
+  "name": "야금야금 스튜디오 · 가야금 악보",
+  "short_name": "야금야금",
+  "description": "12현 가야금 악보와 피아노 반주 MR, 배속·구간 반복 연습 플레이어를 담은 야금야금 스튜디오.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/Choo-hyeontak/",
+  "scope": "/Choo-hyeontak/",
+  "id": "/Choo-hyeontak/",
+  "display": "standalone",
+  "background_color": "#F6F4EE",
+  "theme_color": "#6B293B",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
