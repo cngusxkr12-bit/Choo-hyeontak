@@ -172,12 +172,12 @@
   // ---------- 결제 · 미리보기 잠금 (PG 연동 · 구매 토큰) ----------
   // 설정은 config.js 의 window.PAYMENT_CONFIG 를 읽는다.
   const PAY_CFG = Object.assign({
-    previewOnly: false,      // true: 미결제 곡 잠금 (앞 16마디 · 30초 미리듣기)
+    previewOnly: false,      // true: 미결제 곡 잠금 (앞 4마디 · 10초 미리듣기)
     apiBaseUrl: "",          // 비우면 같은 출처
     mode: "test",            // "test" 모의 결제 | "live" 토스페이먼츠
     tossClientKey: "",
-    previewBars: 16,
-    previewSeconds: 30
+    previewBars: 4,
+    previewSeconds: 10
   }, window.PAYMENT_CONFIG || {});
   const PAY_KEYS = { purchases: "gayageum_purchases_v1" };
   let purchases = [];       // [{ token, orderId, orderName, amount, songs:[keys], purchasedAt, expiresAt }]
@@ -665,7 +665,7 @@
           <button class="btn btn-accent" type="button" id="drawerPay">결제 진행 →</button>
         </div>
         <div class="pay-notice" id="payNotice" hidden>${previewLockEnabled()
-          ? "미결제 곡은 앞 " + Number(PAY_CFG.previewBars || 16) + "마디 미리보기와 " + Number(PAY_CFG.previewSeconds || 30) + "초 미리듣기만 열려요. 결제를 마치면 전체 악보·PDF·완곡 MR이 즉시 잠금 해제됩니다."
+          ? "미결제 곡은 앞 " + Number(PAY_CFG.previewBars || 4) + "마디 미리보기와 " + Number(PAY_CFG.previewSeconds || 10) + "초 미리듣기만 열려요. 결제를 마치면 전체 악보·PDF·완곡 MR이 즉시 잠금 해제됩니다."
           : "회원가입과 실제 결제는 아직 연동되지 않았어요. 지금은 담긴 곡 목록을 ‘문의서로 담기’로 주문·레슨 문의에 그대로 쓸 수 있어요."}</div>`;
       const pay = byId("drawerPay"), inq = byId("drawerInquiry"), notice = byId("payNotice");
       if (pay) pay.addEventListener("click", () => {
@@ -948,7 +948,7 @@
     const mr = mrOf(instId, s);
     const k = instId === "25" ? keyInfo25(s) : null;
     const locked = previewLockEnabled() && !isOwnedKey(key);
-    const prevSec = Number(PAY_CFG.previewSeconds || 30);
+    const prevSec = Number(PAY_CFG.previewSeconds || 10);
     if (!mr) {
       return `
       <section class="player-card mr-empty" aria-label="피아노 MR 반주 안내">
@@ -1048,8 +1048,8 @@
     const done = isDone(key);
     const owned = isOwnedKey(key);
     const locked = !owned;                 // previewOnly=false 면 항상 false
-    const prevBars = Number(PAY_CFG.previewBars || 16);
-    const prevSec = Number(PAY_CFG.previewSeconds || 30);
+    const prevBars = Number(PAY_CFG.previewBars || 4);
+    const prevSec = Number(PAY_CFG.previewSeconds || 10);
     const maxBars = locked ? prevBars : 0;
     const pdfHrefVal = previewLockEnabled() && !locked
       ? downloadHref(key, "pdf")

@@ -877,7 +877,7 @@
   window.GayageumScore25 = {
     renderScore: renderScore,
     renderScorePreview: renderScorePreview,
-    PREVIEW_BARS: 16,
+    PREVIEW_BARS: 4,
     renderSystems: renderSystems,
     MR_INFO: MR_INFO,
     KEY_INFO: KEY_INFO,

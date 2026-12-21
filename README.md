@@ -18,8 +18,8 @@ website/
 ├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치 · 앱 셸 서비스워커 · 아이콘 3종
 ├── assets/favicon.svg                      파비콘
 ├── assets/fonts/                           MaruBuri(제목) · Pretendard Variable(본문) 자체 호스팅 웹폰트 + LICENSE.txt
-├── mr-preview/    (40종)  12현 피아노 MR 30초 미리듣기 MP3 (앞 30초 + 끝 2초 페이드아웃)
-└── mr25-preview/  (44종)  25현 피아노 MR 30초 미리듣기 MP3
+├── mr-preview/    (40종)  12현 피아노 MR 10초 미리듣기 MP3 (앞 10초 + 끝 1.5초 페이드아웃)
+└── mr25-preview/  (44종)  25현 피아노 MR 10초 미리듣기 MP3
 ```
 
 > ⚠️ 전체 PDF 84종(`pdf/songs/*.pdf` · `pdf/songs25/*.pdf`)과 완곡 MR 84곡(`mr/*.mp3` · `mr25/*.mp3`)은
@@ -37,9 +37,9 @@ website/
 
 - **악기 전환 탭**: `12현 가야금 (40)` / `25현 가야금 (44)`. 곡 카드·상세에 **NEW 뱃지 + 업로드 날짜**(`date` 필드, 악기별 가장 최근 날짜 곡) 표시.
 - **곡별 판매 + 미리보기 잠금** (`config.js → PAYMENT_CONFIG.previewOnly: true`):
-  - 미결제 곡은 오선보 **앞 16마디**만 선명하게 보여주고 그 아래 블러 + 잠금 배너
+  - 미결제 곡은 오선보 **앞 4마디**만 선명하게 보여주고 그 아래 블러 + 잠금 배너
     (“결제 후 전체 악보·PDF·완곡 MR이 열립니다”).
-  - MR은 **30초 미리듣기**(`mr-preview/` · `mr25-preview/`)만 재생. PDF 다운로드 버튼은 잠금 상태.
+  - MR은 **10초 미리듣기**(`mr-preview/` · `mr25-preview/`)만 재생. PDF 다운로드 버튼은 잠금 상태.
   - 결제 완료(구매 토큰 보유) 곡은 전체 악보 · PDF 다운로드 · 완곡 MR 스트리밍/다운로드가 열립니다.
 - **장바구니 → 결제 4단계**: `① 장바구니(드로어) → ② 주문 정보(이름·이메일·결제 수단 카드/카카오페이/네이버페이/토스페이·약관) → ③ 결제(테스트 모달 또는 토스 결제창) → ④ 완료(바로 다운로드 + 이메일 링크 발송 안내)`.
   주문 정보에서 `POST /api/orders`(서버 카탈로그로 금액 검증) → 토스페이먼츠 결제창(`mode:"live"`) 또는 테스트 결제창(`mode:"test"`, 실제 청구 없음)
@@ -60,7 +60,7 @@ website/
 | 백엔드 API 주소 | `config.js` `apiBaseUrl` | `https://yageum-studio-api.yageum-studio.workers.dev` (비우면 같은 출처) |
 | 결제 모드 | `config.js` `mode` | `"test"` (모의 승인 · 실제 청구 없음) |
 | 토스 클라이언트 키 | `config.js` `tossClientKey` | `test_ck_…` (테스트 키 · `mode:"live"` 전환 시 사용) |
-| 미리보기 마디 수 / 미리듣기 초 | `config.js` `previewBars` / `previewSeconds` | `16` / `30` |
+| 미리보기 마디 수 / 미리듣기 초 | `config.js` `previewBars` / `previewSeconds` | `4` / `10` |
 | 곡별 가격(표시용) | `shop.js` `STORE.price` | 2중주 5,000 / 단선율 3,000 / 25현 5,000 |
 | 실제 결제 금액 (기준) | `backend/catalog.json` | 위와 동일 — 서버가 이 값만 신뢰 |
 
@@ -78,7 +78,7 @@ python3 gayageum-scores/backend/local_server.py --port 8787
 - **곡 추가·교체**: `songs.js` / `songs25.js` 와 `score.js` / `score25.js` 의 `MR_INFO`,
   `private-assets/pdf/...` · `private-assets/mr/...`, `website/mr-preview/` · `mr25-preview/` 를 맞춘 뒤
   `python3 gayageum-scores/backend/build_catalog.py` 로 `catalog.json` 을 다시 만드세요.
-- **미리보기 MP3**: 완곡 MR 앞 30초 + 끝 2초 페이드아웃(`ffmpeg … -t 30 -af "afade=t=out:st=28:d=2"`).
+- **미리보기 MP3**: 완곡 MR 앞 10초 + 끝 1.5초 페이드아웃(`ffmpeg … -t 10 -af "afade=t=out:st=8.5:d=1.5"`).
 - **PDF 다시 만들기**: `python3 gayageum-scores/build_pdf_singles.py` (12현) · `python3 work/pdf25/build_all.py` (25현)
 
 ## 배포 방법 (정적 호스팅)
