@@ -4,7 +4,7 @@
   const G = window.GAYAGEUM_GLYPHS || {};
   const SONGS = (window.GAYAGEUM_SONGS || []).slice();
   const DONE_PREFIX = "gayageum_site_done_v1:";
-  // ---------- 피아노 MR 반주 (통합본 20곡) ----------
+  // ---------- 피아노 MR 반주 (통합본 30곡: 가요·OST·밴드 20곡 + 찬송가·CCM 10곡) ----------
   const MR_INFO = {
     "dambae-agassi": { file: "mr/01-담배가게아가씨-MR.mp3", bpm: 108, bars: 29, dur: 68.7 },
     "heundeullineun-kkot": { file: "mr/02-흔들리는꽃들속에서-MR.mp3", bpm: 100, bars: 24, dur: 62.0 },
@@ -25,7 +25,17 @@
     "25-21": { file: "mr/07-스물다섯스물하나-MR.mp3", bpm: 78, bars: 32, dur: 103.5 },
     "ijeoya-haneun-maeum": { file: "mr/08-잊어야한다는마음으로-MR.mp3", bpm: 70, bars: 32, dur: 115.1 },
     "sijak": { file: "mr/09-시작-MR.mp3", bpm: 108, bars: 49, dur: 113.1 },
-    "gobaek": { file: "mr/10-고백-MR.mp3", bpm: 80, bars: 24, dur: 77.0 }
+    "gobaek": { file: "mr/10-고백-MR.mp3", bpm: 80, bars: 24, dur: 77.0 },
+    "amazing-grace": { file: "mr/31-나같은죄인살리신-MR.mp3", bpm: 84, bars: 34, dur: 77.0 },
+    "jesus-loves-me": { file: "mr/32-예수사랑하심은-MR.mp3", bpm: 96, bars: 32, dur: 84.5 },
+    "nearer-my-god": { file: "mr/33-내주를가까이하게함은-MR.mp3", bpm: 76, bars: 32, dur: 106.2 },
+    "how-great-thou-art": { file: "mr/34-주하나님지으신모든세계-MR.mp3", bpm: 76, bars: 34, dur: 112.5 },
+    "silent-night": { file: "mr/35-고요한밤거룩한밤-MR.mp3", bpm: 72, bars: 23, dur: 62.0 },
+    "born-to-be-loved": { file: "mr/36-당신은사랑받기위해태어난사람-MR.mp3", bpm: 72, bars: 24, dur: 85.3 },
+    "jacobs-blessing": { file: "mr/37-야곱의축복-MR.mp3", bpm: 72, bars: 28, dur: 98.7 },
+    "mission": { file: "mr/38-사명-MR.mp3", bpm: 86, bars: 25, dur: 74.6 },
+    "grace": { file: "mr/39-은혜-MR.mp3", bpm: 68, bars: 21, dur: 79.7 },
+    "hands-in-hands": { file: "mr/40-주의손에나의손을포개고-MR.mp3", bpm: 80, bars: 28, dur: 89.0 }
   };
 
   // ---------- layout constants (SVG user units) ----------
@@ -771,8 +781,8 @@
   // ---------- 사이트 설정 (정식 판매 전환 시 여기에 외부 결제 링크를 넣으면 구매 버튼이 활성화됩니다) ----------
   // 예) "bundle-unified": "https://smartstore.naver.com/...",  purchase.song["blueming"]: "https://..."
   const SITE = {
-    pdf: { file: "pdf/12현-가야금-악보집-통합본.pdf", name: "12현-가야금-악보집-통합본.pdf", label: "12현 가야금 악보집 통합본 (30곡)", pages: 91 },
-    mrZip: { file: "mr/피아노-MR-20곡.zip", name: "피아노-MR-20곡.zip" },
+    pdf: { file: "pdf/12현-가야금-악보집-통합본.pdf", name: "12현-가야금-악보집-통합본.pdf", label: "12현 가야금 악보집 통합본 (40곡)", pages: 116 },
+    mrZip: { file: "mr/피아노-MR-30곡.zip", name: "피아노-MR-30곡.zip" },
     purchase: {
       "bundle-unified": "",
       "mr-20": "",
@@ -905,7 +915,7 @@
         const empty = document.createElement("div");
         empty.className = "list-empty";
         if (state.genre === "찬송가·CCM") {
-          empty.innerHTML = "<b>찬송가·CCM 곡은 곧 추가됩니다 🎶</b>교회에서 부르기 좋은 찬송가와 CCM을 쉬운 12현 가야금 악보로 준비하고 있어요. 조금만 기다려 주세요!";
+          empty.innerHTML = "<b>아직 이 장르의 곡은 없어요 🎶</b>다른 장르를 골라 보세요.";
         } else {
           empty.innerHTML = "조건에 맞는 곡이 없어요.<br>검색어나 필터를 바꿔 보세요.";
         }
@@ -996,7 +1006,7 @@
             <div class="mr-title-wrap"><span class="mr-dot"></span><span class="mr-title">피아노 MR 반주</span></div>
             <span class="mr-meta">아직 없음</span>
           </div>
-          <div class="mr-note" style="margin-top:8px">이 곡은 아직 피아노 MR 반주가 없어요. 2중주 20곡에는 피아노 MR 반주가 함께 준비되어 있어요.</div>
+          <div class="mr-note" style="margin-top:8px">이 곡은 아직 피아노 MR 반주가 없어요. 2중주 26곡과 찬송가·CCM 10곡에는 피아노 MR 반주가 함께 준비되어 있어요.</div>
         </div>`;
       }
       const mm = Math.floor(mr.dur / 60), ss = String(Math.round(mr.dur % 60)).padStart(2, "0");
@@ -1011,10 +1021,10 @@
           </div>
           <audio class="mr-audio" controls preload="metadata" src="${href}"></audio>
           <div class="mr-foot">
-            <div class="mr-note">첫 1마디(4박)는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.</div>
+            <div class="mr-note">첫 1마디는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.</div>
             <div class="mr-links">
               <a class="text-link" href="${href}" download="${esc(fname)}">이 곡 MP3 내려받기</a>
-              <a class="text-link" href="${zipHref}" download="${esc(SITE.mrZip.name)}">MR 20곡 ZIP 전체</a>
+              <a class="text-link" href="${zipHref}" download="${esc(SITE.mrZip.name)}">MR 30곡 ZIP 전체</a>
             </div>
           </div>
         </div>`;
@@ -1076,7 +1086,7 @@
           <div class="score-card">
             <div class="score-scroll" id="scoreScroll">${renderScore(s, isDuet ? "duet" : "single")}</div>
           </div>
-          ${pdf ? `<div class="pdf-hint">이 곡은 <b>${esc(pdf.label)}</b>(30곡 · ${pdf.pages}쪽)에 수록되어 있어요. <a class="text-link" href="${pdfHref}" download="${esc(pdf.name)}">통합본 PDF 내려받기</a></div>` : ""}
+          ${pdf ? `<div class="pdf-hint">이 곡은 <b>${esc(pdf.label)}</b>(40곡 · ${pdf.pages}쪽)에 수록되어 있어요. <a class="text-link" href="${pdfHref}" download="${esc(pdf.name)}">통합본 PDF 내려받기</a></div>` : ""}
 
           <div class="tip-card">
             <div class="tip-label">연주 팁</div>
