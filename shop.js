@@ -1257,9 +1257,19 @@
     if (!it) return;
     closeComplete();
     state.currentKey = it.key;
+    const instChanged = state.inst !== it.inst;
     state.inst = it.inst;
     closeDrawer();
     renderInstTabs();
+    // 다른 악기(12현↔25현) 곡을 열면 목록·장르/조율 탭도 그 악기로 맞춰 둔다
+    // (해시 링크·마이페이지·찜 목록에서 다른 악기 곡을 열었을 때 탭과 목록이 어긋나지 않게)
+    if (instChanged) {
+      const searchEl = byId("searchInput");
+      if (searchEl) searchEl.value = state.query[it.inst] || "";
+      renderGenreTabs();
+      renderKeyTabs();
+      renderGrid();
+    }
     const home = byId("homeView"), detail = byId("detailView");
     if (home) home.hidden = true;
     if (detail) detail.hidden = false;
