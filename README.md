@@ -18,6 +18,7 @@ website/
 ├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치 · 앱 셸 서비스워커 · 아이콘 3종
 ├── assets/favicon.svg                      파비콘
 ├── assets/fonts/                           MaruBuri(제목) · Pretendard Variable(본문) 자체 호스팅 웹폰트 + LICENSE.txt
+├── assets/art/                             한지·수묵 일러스트 (hero-gayageum · hanji-bg-texture · studio-emblem, PNG + WebP)
 ├── mr-preview/    (40종)  12현 피아노 MR 20초 미리듣기 MP3 (앞 20초 + 끝 2초 페이드아웃)
 └── mr25-preview/  (44종)  25현 피아노 MR 20초 미리듣기 MP3
 ```
@@ -32,6 +33,7 @@ website/
 - 포인트 컬러는 `--accent: #B83B2A` 하나만 사용합니다. 쪽빛 등으로 바꾸려면 `index.html` 의 `--accent`(및 파생 `--accent-deep`·`--accent-soft`·`--accent-line`)만 교체하세요.
 - 제목 MaruBuri, 본문 Pretendard Variable (`assets/fonts/` 자체 호스팅).
 - 가야금 12현을 모티프로 한 가는 세로선 12줄이 히어로·푸터의 배경 장식입니다.
+- 수묵 일러스트(`assets/art/`): 히어로에는 가야금 12현 수묵화(`hero-gayageum`), 히어로·문의·푸터 배경에는 은은한 한지·산수 텍스처(`hanji-bg-texture.jpg`), 문의 밴드에는 붓·벼루·매화 삽화(`studio-emblem`)를 `mix-blend-mode`로 한지 바탕에 녹여 사용합니다.
 
 ## 주요 기능
 

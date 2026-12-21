@@ -16,7 +16,12 @@ const SHELL_FILES = [
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/apple-touch-icon.png"
+  "icons/apple-touch-icon.png",
+  "assets/art/hero-gayageum.webp",
+  "assets/art/hero-gayageum.png",
+  "assets/art/hanji-bg-texture.jpg",
+  "assets/art/studio-emblem.webp",
+  "assets/art/studio-emblem.png"
 ];
 
 function scopeUrl(path) {
