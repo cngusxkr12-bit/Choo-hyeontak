@@ -657,7 +657,8 @@
     const total = TOP + BOTTOM + plans.reduce((a, p) => a + p.height, 0) + GAP * (plans.length - 1);
     const out = [];
     const label = evKey === "measures2" ? "가야금 2파트" : (song.measures2 ? "가야금 1파트" : "12현 가야금 오선보");
-    out.push(`<svg class="score-svg" viewBox="0 0 ${VBW} ${f(total)}" role="img" aria-label="${esc(song.title)} ${label}" xmlns="http://www.w3.org/2000/svg">`);
+    out.push(`<svg class="score-svg" viewBox="0 0 ${VBW} ${f(total)}" role="img" aria-label="${esc(song.title)} ${label}" focusable="false" xmlns="http://www.w3.org/2000/svg">`);
+    out.push(`<g aria-hidden="true">`);
     out.push(`<rect x="0" y="0" width="${VBW}" height="${f(total)}" fill="#FFFFFF"/>`);
     let cursor = TOP;
     for (const p of plans) {
@@ -665,7 +666,7 @@
       out.push(renderSystem(null, p, baseY));
       cursor += p.height + GAP;
     }
-    out.push("</svg>");
+    out.push("</g></svg>");
     return out.join("");
   }
 
@@ -694,7 +695,8 @@
     });
     const total = TOP + BOTTOM + metrics.reduce((a, m) => a + m.height, 0) + GAP * (metrics.length - 1);
     const out = [];
-    out.push(`<svg class="score-svg" viewBox="0 0 ${VBW} ${f(total)}" role="img" aria-label="${esc(song.title)} 12현 가야금 2중주 오선보" xmlns="http://www.w3.org/2000/svg">`);
+    out.push(`<svg class="score-svg" viewBox="0 0 ${VBW} ${f(total)}" role="img" aria-label="${esc(song.title)} 12현 가야금 2중주 오선보" focusable="false" xmlns="http://www.w3.org/2000/svg">`);
+    out.push(`<g aria-hidden="true">`);
     out.push(`<rect x="0" y="0" width="${VBW}" height="${f(total)}" fill="#FFFFFF"/>`);
     const stroke = (x1, y1, x2, y2, w) =>
       `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${PERIOD}" stroke-width="${w}" stroke-linecap="butt"/>`;
@@ -713,7 +715,7 @@
       for (const x of m.p1.bounds) out.push(stroke(x, baseY2 - 4 * SP, x, baseY1, 0.45));
       cursor += m.height + GAP;
     }
-    out.push("</svg>");
+    out.push("</g></svg>");
     return out.join("");
   }
 
@@ -914,40 +916,32 @@
       list.forEach((s, i) => {
         const done = isDone(s.id);
         const isDuet = !!s.measures2;
+        // 접근성: 행 전체를 버튼으로 만들면 안에 든 체크 버튼과 겹치므로,
+        // '악보 열기' 버튼과 '연주 완료' 버튼을 나란히 둔다.
         const row = document.createElement("div");
         row.className = "song-row" + (done ? " done" : "") + (s.id === state.currentId ? " active" : "");
-        row.setAttribute("role", "button");
-        row.tabIndex = 0;
         row.dataset.id = s.id;
-        row.setAttribute("aria-label", `${s.title} 악보 열기`);
-        row.setAttribute("aria-current", s.id === state.currentId ? "true" : "false");
         row.innerHTML = `
-          <span class="song-no">${songNo(s)}</span>
-          <div class="song-main">
-            <div class="song-top">
-              <span class="song-title">${esc(s.title)}</span>
-              ${isDuet ? '<span class="tag tag-duet">2중주</span>' : ''}
-              ${done ? '<span class="tag tag-done">완료</span>' : ''}
-            </div>
-            <div class="song-sub">${esc(s.artist)}</div>
-            <div class="song-meta">${state.genre === "all" ? esc(s.genre || "") + " · " : ""}${esc(s.meter)} · ${esc(s.tempo)} · ${esc(s.difficulty)}</div>
-          </div>
-          <button class="check${done ? " on" : ""}" type="button" aria-label="${esc(s.title)} 연주 완료 ${done ? "해제" : "체크"}" aria-pressed="${done ? "true" : "false"}">${checkSvg(done)}</button>`;
-        row.addEventListener("click", ev => {
-          if (ev.target && ev.target.closest && ev.target.closest(".check")) return;
-          openSong(s.id, true);
-        });
-        row.addEventListener("keydown", ev => {
-          if ((ev.key === "Enter" || ev.key === " ") && !(ev.target && ev.target.closest && ev.target.closest(".check"))) {
-            ev.preventDefault();
-            openSong(s.id, true);
-          }
-        });
+          <button type="button" class="song-open" aria-label="${esc(s.title)} 악보 열기" ${s.id === state.currentId ? 'aria-current="true"' : ''}>
+            <span class="song-no">${songNo(s)}</span>
+            <span class="song-main">
+              <span class="song-top">
+                <span class="song-title">${esc(s.title)}</span>
+                ${isDuet ? '<span class="tag tag-duet">2중주</span>' : ''}
+                ${done ? '<span class="tag tag-done">완료</span>' : ''}
+              </span>
+              <span class="song-sub">${esc(s.artist)}</span>
+              <span class="song-meta">${state.genre === "all" ? esc(s.genre || "") + " · " : ""}${esc(s.meter)} · ${esc(s.tempo)} · ${esc(s.difficulty)}</span>
+            </span>
+          </button>
+          <button class="check${done ? " on" : ""}" type="button" aria-label="${esc(s.title)} 연주 완료" aria-pressed="${done ? "true" : "false"}">${checkSvg(done)}</button>`;
+        row.querySelector(".song-open").addEventListener("click", () => openSong(s.id, true));
         const btn = row.querySelector(".check");
-        if (btn) btn.addEventListener("click", ev => {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
+        if (btn) btn.addEventListener("click", () => {
           setDone(s.id, !isDone(s.id));
           renderList();
+          const again = listEl.querySelector(`.song-row[data-id="${CSS.escape(s.id)}"] .check`);
+          if (again) again.focus();
           if (state.currentId === s.id) syncDoneButton();
         });
         listEl.appendChild(row);
@@ -1168,12 +1162,21 @@
     }
 
     function closeDetail(push) {
+      const lastId = state.currentId;
       state.currentId = null;
       document.body.classList.remove("detail-open");
       renderEmpty();
       renderList();
       if (push) { try { history.pushState({}, "", "#library"); } catch (e) {} }
-      scrollToPane(byId("library"));
+      // 접근성: 방금 보던 곡으로 키보드 포커스를 돌려준다.
+      const back = lastId && listEl.querySelector(`.song-row[data-id="${CSS.escape(lastId)}"] .song-open`);
+      if (back) {
+        try { back.focus({ preventScroll: true }); } catch (e) { back.focus(); }
+        if (isMobile() && back.scrollIntoView) back.scrollIntoView({ block: "center" });
+        else scrollToPane(byId("library"));
+      } else {
+        scrollToPane(byId("library"));
+      }
     }
 
     // ----- 해시 라우팅 -----
@@ -1221,14 +1224,14 @@
     document.querySelectorAll("[data-level]").forEach(ch => {
       ch.addEventListener("click", () => {
         state.level = ch.dataset.level;
-        document.querySelectorAll("[data-level]").forEach(x => x.classList.toggle("on", x === ch));
+        document.querySelectorAll("[data-level]").forEach(x => { x.classList.toggle("on", x === ch); x.setAttribute("aria-pressed", x === ch ? "true" : "false"); });
         renderList();
       });
     });
     document.querySelectorAll("[data-kind]").forEach(ch => {
       ch.addEventListener("click", () => {
         state.kind = ch.dataset.kind;
-        document.querySelectorAll("[data-kind]").forEach(x => x.classList.toggle("on", x === ch));
+        document.querySelectorAll("[data-kind]").forEach(x => { x.classList.toggle("on", x === ch); x.setAttribute("aria-pressed", x === ch ? "true" : "false"); });
         renderList();
       });
     });
