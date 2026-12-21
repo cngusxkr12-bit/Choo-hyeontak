@@ -8,11 +8,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="야금야금">
-<meta name="description" content="야금야금 스튜디오 — OST, CCM, 가요 등 다양한 곡을 12현 가야금으로. 가요·발라드, 드라마·OST, 밴드·인디, 찬송가·CCM 40곡을 곡별 PDF와 피아노 반주 MR로 만나 보세요.">
-<meta property="og:title" content="야금야금 가야금 스튜디오 · 12현 가야금 악보 전문몰">
-<meta property="og:description" content="OST, CCM, 가요 등 다양한 곡을 12현 가야금으로. 곡별 오선보 PDF와 피아노 반주 MR, 배속·A-B 반복 연습 플레이어.">
+<meta name="description" content="야금야금 스튜디오 — 12현 가야금 40곡 · 25현 가야금 44곡 악보와 피아노 반주 MR. 곡별 오선보 PDF, 배속·A-B 구간 반복 플레이어, 초급/중급 왼손 전환.">
+<meta property="og:title" content="야금야금 가야금 스튜디오 · 12현·25현 가야금 악보 전문몰">
+<meta property="og:description" content="12현 가야금 40곡 · 25현 가야금 44곡. 곡별 오선보 PDF와 피아노 반주 MR, 배속·A-B 반복 연습 플레이어, 25현 초급/중급 왼손 전환.">
 <meta property="og:type" content="website">
-<title>야금야금 가야금 스튜디오 · 12현 가야금 악보 전문몰</title>
+<title>야금야금 가야금 스튜디오 · 12현·25현 가야금 악보 전문몰</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -866,7 +866,160 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
   * { transition-duration: 0.01ms !important; }
 }
 </style>
-<style id="genre-store-css">body{background:#fffdf9!important;color:#302724!important}.site-head,main>.hero,#bundle,#guide{display:none!important}#library{display:none!important}#genreStore{min-height:100vh;background:#fffdf9}#genreHero{height:54vh;min-height:390px;background:#6b293b;color:#fffaf5;display:flex;align-items:center;padding:0 10%;box-sizing:border-box}#genreHero h1{font:700 clamp(38px,5vw,72px)/1.25 serif;letter-spacing:-.08em;margin:22px 0}#genreHero p{font-size:15px}#genreHero .heroLead{margin:0 0 8px;font-size:clamp(16px,1.6vw,21px);font-weight:500;opacity:.96}#genreHero .heroSub{margin:0;font-size:13px;opacity:.72}.genreCatalog{max-width:1240px;margin:auto;padding:52px 24px 80px}.genreHead{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #e9e1da;padding-bottom:18px}.genreHead h2{font:700 32px serif;margin:0}.genreHead input{border:0;border-bottom:1px solid #87766e;background:none;padding:9px 2px;width:210px}.genreTabs{display:flex;gap:24px;overflow:auto;margin:20px 0}.genreTabs button{border:0;background:none;padding:8px 0;white-space:nowrap}.genreTabs button.on{color:#6b293b;font-weight:700;border-bottom:2px solid}.genreGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:38px 22px}.genreCard{position:relative}.genreCard>a{display:block;color:inherit;text-decoration:none}.genreCover{aspect-ratio:1.04;display:flex;align-items:center;justify-content:center;padding:15%;background:#eee7df}.genreCard:nth-child(4n+2) .genreCover{background:#e6ebe5}.genreCard:nth-child(4n+3) .genreCover{background:#eee4e4}.genrePaper{background:#fffdf9;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px;box-sizing:border-box;box-shadow:0 5px 14px #29150e19}.genrePaper small{font:9px Georgia;letter-spacing:.16em;color:#87756b}.genrePaper strong{font:700 clamp(14px,1.4vw,22px)/1.35 serif;letter-spacing:-.06em;margin:18px 0 10px}.genrePaper span{font-size:11px;color:#766863}.genreCard h3{font-size:15px;margin:13px 0 5px}.genreMeta,.genrePrice{font-size:12px;color:#796c66}.genrePrice{color:#6b293b;margin-top:7px}.genreHeart{position:absolute;right:8px;top:8px;border:0;border-radius:50%;width:30px;height:30px;background:#fff;color:#6b293b;font-size:19px}@media(max-width:800px){.genreGrid{grid-template-columns:repeat(2,1fr)}.genreHead{display:block}#genreHero{height:45vh;padding:0 24px}#genreHero h1{font-size:38px}}body.genre-detail #genreStore{display:none}body.genre-detail #library{display:block!important}body.genre-detail #bundle,body.genre-detail #guide{display:none!important}</style></head>
+<style id="store-css">
+/* ===== 야금야금 스튜디오 — 버건디 상점 테마 (12현 + 25현) ===== */
+:root {
+  --bg: #fffdf9;
+  --surface: #ffffff;
+  --surface-2: #f4ede7;
+  --surface-3: #ece3dc;
+  --ink: #302724;
+  --ink-2: #4a3c36;
+  --muted: #7d6d66;
+  --faint: #a3938c;
+  --line: #e9e1da;
+  --line-2: #d8cbc3;
+  --accent: #6b293b;
+  --accent-deep: #521f2e;
+  --accent-soft: #f6eaee;
+  --seal: #a1492e;
+  --seal-soft: #f7e9e3;
+}
+body { background: var(--bg); color: var(--ink); }
+.site-head { background: rgba(255, 253, 249, .94); border-bottom-color: var(--line); }
+.brand-logo .lg-body, .brand-logo .lg-str { stroke: var(--accent); }
+.head-nav a:hover { background: var(--surface-2); }
+.notice-bar b { color: var(--accent-deep); }
+
+.store-hero { background: #6b293b; color: #fffaf5; padding: 66px 0 58px; }
+.store-hero-in { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.store-hero .eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .18em; opacity: .72; }
+.store-hero h1 { margin: 18px 0 14px; font-family: var(--serif); font-size: clamp(40px, 5.4vw, 74px); line-height: 1.18; letter-spacing: -.07em; font-weight: 700; }
+.store-hero .hero-lead { margin: 0 0 8px; font-size: clamp(16px, 1.7vw, 22px); font-weight: 500; opacity: .96; }
+.store-hero .hero-sub { margin: 0; font-size: 13.5px; opacity: .76; line-height: 1.6; }
+.store-hero .hero-counts { margin: 16px 0 0; font-size: 13px; font-weight: 700; opacity: .92; letter-spacing: .01em; }
+.store-hero .heroInstall { margin-top: 20px; }
+
+.genreCatalog { max-width: 1240px; margin: 0 auto; padding: 36px 24px 78px; }
+.inst-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
+.inst-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.inst-tab {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 20px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface);
+  color: var(--muted); font-size: 14.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+.inst-tab small { font-size: 11.5px; font-weight: 700; opacity: .72; }
+.inst-tab:hover { border-color: var(--accent); color: var(--accent-deep); }
+.inst-tab.on { background: var(--accent); border-color: var(--accent); color: #fffaf5; }
+.inst-tab.on small { opacity: .85; }
+
+.genreHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.genreHead h2 { margin: 0; font-family: var(--serif); font-size: 30px; letter-spacing: -.03em; }
+.genreHead input {
+  width: 230px; max-width: 100%; height: 38px; border: 0; border-bottom: 1px solid var(--muted);
+  background: transparent; padding: 6px 2px; font: inherit; font-size: 13px; color: var(--ink);
+  -webkit-appearance: none; appearance: none;
+}
+.genreHead input::placeholder { color: var(--faint); }
+.genreHead input:focus { outline: none; border-bottom-color: var(--accent); }
+.genreCatalog .genre-tabs { margin: 8px 0 0; gap: 4px; }
+.genreCatalog .genre-tab { min-height: 44px; padding: 0 13px; font-size: 13.5px; }
+.genreCatalog .genre-tab.on { border-bottom-color: var(--accent); color: var(--accent-deep); }
+.genreCatalog .genre-tab.on small { color: var(--accent); }
+.key-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.key-tab {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 13px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface);
+  color: var(--muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.key-tab small { font-size: 11px; opacity: .7; font-weight: 700; }
+.key-tab:hover { border-color: var(--accent); color: var(--accent-deep); }
+.key-tab.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.key-tab.on small { opacity: .8; }
+.genreResult { margin: 14px 0 18px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+
+.genreGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 22px; }
+.genreCard { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.genreCard .gc-link { display: block; color: inherit; text-decoration: none; }
+.genreCover { aspect-ratio: 1.04; display: flex; align-items: center; justify-content: center; padding: 15%; background: #eee7df; border-radius: 2px; }
+.genreCard:nth-child(4n+2) .genreCover { background: #e6ebe5; }
+.genreCard:nth-child(4n+3) .genreCover { background: #eee4e4; }
+.genreCard:nth-child(4n+4) .genreCover { background: #efe8dd; }
+.genrePaper {
+  background: #fffdf9; width: 100%; height: 100%; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center; padding: 12px;
+  box-shadow: 0 5px 14px #29150e19;
+}
+.genrePaper small { font: 9px Georgia, serif; letter-spacing: .16em; color: #87756b; }
+.genrePaper strong { font: 700 clamp(14px, 1.35vw, 21px)/1.35 var(--serif); letter-spacing: -.06em; margin: 14px 0 9px; }
+.genrePaper span { font-size: 11px; color: #766863; line-height: 1.45; }
+.genrePaper .gp-meta { margin-top: 3px; font-size: 10.5px; color: #8b7d76; }
+.genreCard h3 { margin: 12px 0 4px; font-family: var(--serif); font-size: 15.5px; line-height: 1.35; letter-spacing: -.02em; }
+.genreMeta { font-size: 12px; line-height: 1.45; color: #796c66; }
+.genreFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.genrePrice { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.genreAdd {
+  flex: none; min-height: 30px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 4px;
+  background: var(--surface); color: var(--accent-deep); font-size: 11.5px; font-weight: 700;
+  white-space: nowrap; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.genreAdd:hover { border-color: var(--accent); }
+.genreAdd.in { background: var(--accent); border-color: var(--accent); color: #fffaf5; }
+.genreHeart {
+  position: absolute; right: 8px; top: 8px; z-index: 2; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: #fff; color: var(--accent); font-size: 18px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 4px rgba(41, 21, 14, .12);
+  -webkit-appearance: none; appearance: none;
+}
+.genreHeart.on { background: var(--accent); color: #fffaf5; }
+.genreEmpty { padding: 54px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); text-align: center; font-size: 13px; line-height: 1.75; color: var(--muted); }
+.genreEmpty b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 17px; color: var(--ink); }
+.genreEmpty .btn { margin-top: 12px; }
+
+.kb { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; line-height: 1.5; }
+.kb-eb { background: #FDF2DD; color: #8A5200; }
+.kb-ab { background: #E9EFFB; color: #2F549B; }
+.pill.kb-eb { background: #FDF2DD; border-color: #ead5a8; color: #8A5200; }
+.pill.kb-ab { background: #E9EFFB; border-color: #c8d6f2; color: #2F549B; }
+
+/* 상세·가이드·드로어의 버건디 테마 보정 */
+.detail-topbar { border-bottom-color: var(--line); }
+.back-link:hover { color: var(--accent); }
+.score-card { border-color: var(--line-2); }
+.tip-label { color: var(--accent-deep); }
+.guide { padding: 46px 0 58px; }
+.site-foot { background: var(--surface-2); border-top-color: var(--line); }
+.foot-brand .brand-name { font-family: var(--serif); }
+
+@media (max-width: 1080px) {
+  .genreGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .genreGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .store-hero { padding: 42px 0 38px; }
+  .store-hero h1 { font-size: 38px; }
+  .store-hero-in { padding: 0 16px; }
+  .genreCatalog { padding: 24px 16px 56px; }
+  .genreHead { flex-direction: column; align-items: stretch; gap: 10px; }
+  .genreHead h2 { font-size: 24px; }
+  .genreHead input { width: 100%; }
+  .inst-tab { min-height: 42px; padding: 0 15px; font-size: 13.5px; }
+  .genreCatalog .genre-tab { min-height: 40px; padding: 0 10px; font-size: 12.5px; }
+  .genreCover { padding: 12% 11%; }
+  .genrePaper small { font-size: 8px; letter-spacing: .12em; }
+  .genrePaper strong { font-size: 15px; margin: 10px 0 7px; }
+  .genrePaper span { font-size: 10px; }
+  .genrePaper .gp-meta { font-size: 9.5px; }
+  .genreCard h3 { font-size: 14px; }
+  .genreMeta { font-size: 11px; }
+  .genrePrice { font-size: 11px; }
+  .genreAdd { min-height: 28px; padding: 0 8px; font-size: 10.5px; }
+  .genreHeart { width: 28px; height: 28px; font-size: 16px; right: 6px; top: 6px; }
+}
+</style></head>
 <body>
 
 <header class="site-head" id="siteHead">
@@ -879,7 +1032,7 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
       </svg>
       <span class="brand-text">
         <span class="brand-name">야금야금 가야금 스튜디오</span>
-        <span class="brand-sub">12현 가야금 악보 전문몰</span>
+        <span class="brand-sub">12현 · 25현 가야금 악보 전문몰</span>
       </span>
     </a>
     <nav class="head-nav" aria-label="주요 메뉴">
@@ -902,40 +1055,35 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
   <!-- ================= HOME VIEW ================= -->
   <div id="homeView">
 
-    <!-- 마스트헤드: 타이포그래피만, 이미지 없음 -->
-    <section class="masthead" aria-label="스튜디오 소개">
-      <div class="wrap masthead-in">
-        <div>
-          <p class="kicker">12현 가야금 · 악보 &amp; 피아노 반주 MR</p>
-          <h1>야금야금 스튜디오</h1>
-          <p class="lead">OST, CCM, 가요 등 다양한 곡을 12현 가야금으로 연주해 보세요. 곡마다 오선보 PDF와 피아노 반주 MR을 곡별 상품으로 골라 담고, 배속과 A-B 구간 반복으로 연습해 보세요.</p>
-        </div>
-        <dl class="mast-facts" aria-label="수록 규모">
-          <div><dt>수록곡</dt><dd>40곡</dd></div>
-          <div><dt>편성</dt><dd>2중주 26 · 단선율 14</dd></div>
-          <div><dt>피아노 MR</dt><dd>30곡</dd></div>
-          <div><dt>제공 파일</dt><dd>곡별 PDF · MP3</dd></div>
-        </dl>
+    <!-- 버건디 히어로 -->
+    <section class="store-hero" aria-label="스튜디오 소개">
+      <div class="store-hero-in">
+        <p class="eyebrow">YAGEUM YAGEUM / GAYAGEUM STUDIO</p>
+        <h1>야금야금 스튜디오</h1>
+        <p class="hero-lead">12현·25현 가야금, 오늘 치고 싶은 곡을 골라요</p>
+        <p class="hero-sub">가야금 연주자가 직접 고른 악보와 피아노 반주</p>
+        <p class="hero-counts" id="heroCounts">12현 40곡 · 25현 44곡 · 피아노 MR</p>
+        <button class="heroInstall" id="pwaInstallBtn" type="button" data-install-app hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0L6.5 8.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-install-label>앱 설치</span>
+        </button>
       </div>
     </section>
 
-    <!-- 장르별 상품 목록 -->
-    <section class="catalog" id="catalog" aria-label="악보 상품 목록">
-      <div class="wrap">
-        <div class="catalog-bar">
-          <nav class="genre-tabs" id="genreTabs" role="tablist" aria-label="장르별 악보"></nav>
-          <div class="search-box">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <input type="search" id="searchInput" placeholder="곡명 · 아티스트 · 편성 검색" aria-label="곡명, 아티스트, 편성 검색" autocomplete="off">
-          </div>
-        </div>
-        <div class="catalog-meta">
-          <p class="list-summary" id="listSummary"></p>
-          <p class="list-note">가격은 정식 판매 전 예정가 · 각 곡의 PDF와 해당 곡 MR만 제공</p>
-        </div>
-        <div class="product-grid" id="songGrid" aria-live="polite"></div>
-        <div class="list-empty" id="listEmpty" hidden></div>
+    <!-- 악기 탭 + 장르·조율 필터 + 곡 목록 -->
+    <section class="genreCatalog" id="catalog" aria-label="악보 상품 목록">
+      <div class="inst-bar">
+        <nav class="inst-tabs" id="instTabs" role="tablist" aria-label="악기 선택"></nav>
       </div>
+      <div class="genreHead">
+        <h2>악보 SHOP</h2>
+        <input type="search" id="searchInput" placeholder="곡명·아티스트 검색" aria-label="곡명, 아티스트 검색" autocomplete="off">
+      </div>
+      <nav class="genre-tabs" id="genreTabs" role="tablist" aria-label="장르별 악보"></nav>
+      <nav class="key-tabs" id="keyTabs" role="tablist" aria-label="25현 조율 선택" hidden></nav>
+      <p class="genreResult" id="genreResult" aria-live="polite"></p>
+      <div class="genreGrid" id="genreGrid" aria-live="polite"></div>
+      <div class="genreEmpty" id="genreEmpty" hidden></div>
     </section>
 
     <!-- 주문 제작 · 레슨 문의 -->
@@ -944,7 +1092,7 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
         <div>
           <p class="kicker">Custom Order · Lesson</p>
           <h2>찾는 곡이 없거나 편곡·레슨이 필요하신가요?</h2>
-          <p>원하는 곡의 12현 가야금 악보(단선율·2중주) 제작이나 개인 레슨을 문의해 보세요. 문의서를 작성해 복사한 뒤 운영자에게 전달해 주시면 확인 후 답변드려요.</p>
+          <p>원하는 곡의 12현·25현 가야금 악보 제작이나 개인 레슨을 문의해 보세요. 문의서를 작성해 복사한 뒤 운영자에게 전달해 주시면 확인 후 답변드려요.</p>
         </div>
         <button class="btn btn-dark" type="button" data-open-inquiry data-inquiry-origin="band">주문 제작 · 레슨 문의서 쓰기</button>
       </div>
@@ -960,36 +1108,36 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
         <div class="guide-grid">
           <article class="guide-item">
             <span class="num">01</span>
-            <h3>곡 고르기</h3>
-            <p>장르 탭(전체 · 가요·발라드 · 드라마·OST · 밴드·인디 · 찬송가·CCM)에서 골라요. 검색창에 곡명·아티스트·편성(2중주·단선율)을 넣어 바로 찾을 수도 있어요.</p>
+            <h3>악기 · 장르 고르기</h3>
+            <p>상단의 <b>12현 가야금(40)</b> · <b>25현 가야금(44)</b> 탭에서 악기를 먼저 골라요. 장르 탭으로 좁히고, 25현은 조율 탭(E♭ · ♭3 / A♭ · ♭4)으로 골라 볼 수 있어요. 검색창에 곡명·아티스트를 넣어 바로 찾을 수도 있어요.</p>
           </article>
           <article class="guide-item">
             <span class="num">02</span>
             <h3>곡별 악보 · MR</h3>
-            <p>곡을 열면 오선보를 브라우저에서 바로 보고, 그 곡의 PDF를 내려받을 수 있어요. 2중주는 ‘2중주 전체 / 가야금 1 / 가야금 2’로 골라 볼 수 있어요.</p>
+            <p>곡을 열면 오선보를 브라우저에서 바로 보고, 그 곡의 PDF를 내려받을 수 있어요. 12현 2중주는 ‘2중주 전체 / 가야금 1 / 가야금 2’, 25현은 ‘초급 (왼손 1~2음) / 중급 (왼손 화음·분산)’으로 골라 볼 수 있어요.</p>
           </article>
           <article class="guide-item">
             <span class="num">03</span>
             <h3>MR에 맞춰 연습</h3>
-            <p>피아노 MR은 첫 1마디가 우드블록 예비박이에요. 전주·1절·프리코러스·후렴·간주·2절·브릿지·마지막 후렴·엔딩까지 이어지는 완곡 버전이고, 배속(0.5x~1.5x)과 A-B 구간 반복으로 어려운 부분을 천천히 반복해 연습해 보세요.</p>
+            <p>피아노 MR은 첫 1마디가 우드블록 예비박이에요. 전주·1절·후렴·간주·2절·브릿지·마지막 후렴·엔딩까지 이어지는 완곡 버전이고, 배속(0.5x~1.5x)과 A-B 구간 반복으로 어려운 부분을 천천히 반복해 연습해 보세요.</p>
           </article>
         </div>
         <div class="note-grid">
           <div class="note-card">
-            <h4>기보 안내</h4>
+            <h4>12현 가야금 기보 안내</h4>
             <p>아래부터 레·솔·라·레·미·솔·라·시·레·미·솔·라. 실제음은 기보보다 완전5도 아래예요. 오선보 위 숫자는 현 번호 1~12, 8현 위 ‘누름’은 8현을 눌러 파(F)를 내는 표시예요.</p>
           </div>
           <div class="note-card">
+            <h4>25현 가야금 기보 안내</h4>
+            <p>1번현 미♭(E♭2) ~ 25번현 라♭(A♭5) 7음계 그대로 표기해 누름 표기가 없어요. 곡마다 E♭장조(♭3) 또는 A♭장조(♭4) 조표를 쓰고, 위 단은 오른손 주선율+가사, 아래 단은 왼손 반주예요. 숫자는 현 번호 1~25, 왼손은 초급/중급으로 골라 볼 수 있어요.</p>
+          </div>
+          <div class="note-card">
             <h4>곡별 제공 파일</h4>
-            <p>곡마다 오선보 PDF 1종이 있고, 피아노 MR은 40곡 전곡에 완곡 버전으로 준비되어 있어요. 각 곡의 PDF와 MP3만 따로 제공해요.</p>
+            <p>12현 40곡(2중주 26 · 단선율 14)과 25현 44곡(E♭장조 22 · A♭장조 22) 각각 오선보 PDF 1종과 피아노 MR이 완곡 버전으로 준비되어 있어요. 각 곡의 PDF와 MP3만 따로 제공해요.</p>
           </div>
           <div class="note-card">
-            <h4>회원가입 · 결제 안내</h4>
-            <p>현재는 무료 체험 기간이에요. 회원가입과 실제 결제는 아직 연동되지 않았고, 장바구니·찜 목록은 이 브라우저에만 저장돼요.</p>
-          </div>
-          <div class="note-card">
-            <h4>저작권 안내</h4>
-            <p>수록 악보와 MR은 연주·학습용 편곡이며 원곡의 저작권은 각 권리자에게 있어요. 가요·OST 등은 유료 판매 전 곡별 이용 허락을 확인해 주세요.</p>
+            <h4>회원가입 · 결제 · 저작권 안내</h4>
+            <p>현재는 무료 체험 기간이에요. 회원가입과 실제 결제는 아직 연동되지 않았고, 장바구니·찜 목록은 이 브라우저에만 저장돼요. 수록 악보와 MR은 연주·학습용 편곡이며 원곡의 저작권은 각 권리자에게 있어요.</p>
           </div>
         </div>
       </div>
@@ -1012,11 +1160,11 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
   <div class="wrap foot-in">
     <div class="foot-brand">
       <span class="brand-name">야금야금 가야금 스튜디오</span>
-      <p>12현 가야금을 부담 없이 즐기는 연주자를 위한 곡별 악보와 피아노 반주 MR. 가요·발라드 / 드라마·OST / 밴드·인디 / 찬송가·CCM 40곡.</p>
+      <p>12현·25현 가야금을 부담 없이 즐기는 연주자를 위한 곡별 악보와 피아노 반주 MR. 12현 가야금 40곡 · 25현 가야금 44곡.</p>
     </div>
     <div class="foot-meta">
-      <p>곡별 PDF 40종 · 피아노 MR 40곡 · 2중주 26곡 / 단선율 14곡</p>
-      <p>회원가입 · 결제 미연동 (무료 체험 기간)</p>
+      <p>12현 40곡(2중주 26 · 단선율 14) · 25현 44곡(E♭ 22 · A♭ 22) · 피아노 MR 84곡</p>
+      <p>곡별 PDF 84종 · 회원가입 · 결제 미연동 (무료 체험 기간)</p>
       <p><button class="text-link foot-install" type="button" data-install-app hidden>앱으로 설치하기</button></p>
       <p>© 2026 야금야금 가야금 스튜디오</p>
     </div>
@@ -1056,8 +1204,9 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
         <fieldset class="field">
           <legend>편성</legend>
           <div class="radio-row">
-            <label><input type="radio" name="arr" value="단선율" checked> 단선율</label>
-            <label><input type="radio" name="arr" value="2중주"> 2중주</label>
+            <label><input type="radio" name="arr" value="12현 단선율" checked> 12현 단선율</label>
+            <label><input type="radio" name="arr" value="12현 2중주"> 12현 2중주</label>
+            <label><input type="radio" name="arr" value="25현 독주"> 25현 독주</label>
             <label><input type="radio" name="arr" value="상담 후 결정"> 상담 후 결정</label>
           </div>
         </fieldset>
@@ -1127,6 +1276,8 @@ section[id] { scroll-margin-top: calc(var(--head-h) + 12px); }
 <script src="bravura.js"></script>
 <script src="songs.js"></script>
 <script src="score.js"></script>
+<script src="songs25.js"></script>
+<script src="score25.js"></script>
 <script src="shop.js"></script>
-<script id="genre-store-js">(function(){function q(s){return document.querySelector(s)}function A(){return Array.from(window.GAYAGEUM_SONGS||[])}var g="all",saved=new Set(JSON.parse(localStorage.getItem("genreSaved")||"[]"));function draw(){var a=A(),gs=["all"].concat(Array.from(new Set(a.map(function(s){return s.genre}).filter(Boolean))));q("#genreTabs").innerHTML=gs.map(function(x){return "<button class='"+(x===g?"on":"")+"' data-g='"+x+"'>"+(x==="all"?"전체":x)+"</button>"}).join("");var t=(q("#genreSearch").value||"").toLowerCase().replace(/\s/g,""),r=a.filter(function(s){return(g==="all"||s.genre===g)&&(s.title+" "+s.artist+" "+(s.genre||"")).toLowerCase().replace(/\s/g,"").indexOf(t)>=0});q("#genreResult").textContent=r.length+"곡 · 장르별 악보";q("#genreGrid").innerHTML=r.map(function(s,i){return "<article class='genreCard'><a href='#song/"+encodeURIComponent(s.id)+"' data-s='"+s.id+"'><div class='genreCover'><div class='genrePaper'><small>YAGEUM YAGEUM · "+String(i+1).padStart(2,"0")+"</small><strong>"+s.title.split(" (")[0]+"</strong><span>"+(s.artist||"").split(" (")[0]+"</span><span>"+(s.measures2?"2중주":"단선율")+" · "+(s.meter||"")+"</span></div></div><h3>"+s.title.split(" (")[0]+"</h3><div class='genreMeta'>"+(s.artist||"").split(" (")[0]+" · "+(s.measures2?"2중주":"단선율")+"</div><div class='genrePrice'>곡별 판매 · PDF</div></a><button class='genreHeart' data-save='"+s.id+"'>"+(saved.has(s.id)?"♥":"♡")+"</button></article>"}).join("")}function init(){if(!window.GAYAGEUM_SONGS)return setTimeout(init,100);q("main").insertAdjacentHTML("afterbegin","<section id='genreStore'><section id='genreHero'><div><small>YAGEUM YAGEUM / GAYAGEUM STUDIO</small><h1>야금야금 스튜디오</h1><p class='heroLead'>OST, CCM, 가요 등 다양한 곡을 가야금으로</p><p class='heroSub'>가야금 연주자가 직접 고른 악보와 피아노 반주</p><button class='heroInstall' id='pwaInstallBtn' type='button' data-install-app hidden><svg viewBox='0 0 20 20' aria-hidden='true'><path d='M10 3v9m0 0L6.5 8.5M10 12l3.5-3.5M4 15.5h12' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg><span data-install-label>앱 설치</span></button></div></section><section class='genreCatalog'><div class='genreHead'><h2>악보 SHOP</h2><input id='genreSearch' placeholder='곡명·아티스트 검색'></div><div id='genreTabs' class='genreTabs'></div><div id='genreResult'></div><div id='genreGrid' class='genreGrid'></div></section></section>");draw();q("#genreSearch").oninput=draw;q("#genreTabs").onclick=function(e){if(e.target.dataset.g){g=e.target.dataset.g;draw()}};q("#genreGrid").onclick=function(e){var b=e.target.closest("[data-save]");if(b){e.preventDefault();saved.has(b.dataset.save)?saved.delete(b.dataset.save):saved.add(b.dataset.save);localStorage.setItem("genreSaved",JSON.stringify(Array.from(saved)));draw()}var s=e.target.closest("[data-s]");if(s){e.preventDefault();location.hash="#song/"+s.dataset.s}};window.addEventListener("hashchange",function(){if(location.hash.indexOf("#song/")===0){document.body.classList.add("genre-detail");setTimeout(function(){if(window.__site)__site.openSong(decodeURIComponent(location.hash.slice(6)),false,{scroll:true})},100)}else{document.body.classList.remove("genre-detail")}})}setTimeout(init,700)})();</script></body>
+</body>
 </html>

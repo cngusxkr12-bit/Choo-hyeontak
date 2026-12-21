@@ -1,22 +1,44 @@
-// 야금야금 가야금 스튜디오 — 12현 가야금 악보 전문몰 (상점 UI · 곡별 상품 · 장바구니 · 찜 · MR 플레이어 · 문의서)
+// 야금야금 가야금 스튜디오 — 12현·25현 가야금 악보 전문몰
+// (악기 전환 탭 · 장르/조율 필터 · 검색 · 장바구니/찜 · MR 플레이어 · 문의서 · PWA 앱 설치)
 (function () {
   "use strict";
 
-  const SONGS = (window.GAYAGEUM_SONGS || []).slice();
-  const GS = window.GayageumScore || {};
-  const MR_INFO = GS.MR_INFO || {};
-  const renderScore = GS.renderScore || window.__renderScore;
-  const GENRES = ["가요·발라드", "드라마·OST", "밴드·인디", "찬송가·CCM"];
+  const SONGS12 = (window.GAYAGEUM_SONGS || []).slice();
+  const SONGS25 = (window.GAYAGEUM25_SONGS || []).slice();
+  const GS12 = window.GayageumScore || {};
+  const GS25 = window.GayageumScore25 || {};
+  const MR12 = GS12.MR_INFO || {};
+  const MR25 = GS25.MR_INFO || {};
+  const RENDER12 = GS12.renderScore || window.__renderScore;
+  const RENDER25 = GS25.renderScore || null;
+
+  const GENRES12 = ["가요·발라드", "드라마·OST", "밴드·인디", "찬송가·CCM"];
+  const GENRES25 = ["가요·발라드", "드라마·OST", "밴드·인디", "찬송가·CCM", "뉴에이지·클래식", "동요·캐롤"];
 
   // ---------- 상품 설정 ----------
   const STORE = {
     // 정식 판매 전 예정가 (원). 곡별 1개씩 판매.
-    price: { duet: 5000, single: 3000 },
+    price: { duet: 5000, single: 3000, solo25: 5000 },
     cartKey: "gayageum_shop_cart_v1",
     wishKey: "gayageum_shop_wish_v1",
     donePrefix: "gayageum_site_done_v1:",
     rates: [0.5, 0.75, 1, 1.25, 1.5]
   };
+
+  // 악기별 카탈로그 — 나중에 해금·대금·피리를 붙일 때 이 블록에 한 항목씩 추가하면 된다.
+  const INSTRUMENTS = {
+    "12": {
+      id: "12", label: "12현 가야금", short: "12현",
+      songs: SONGS12, genres: GENRES12, hasKey: false, mr: MR12, render: RENDER12,
+      mrDir: "mr/", pdfDir: "pdf/songs/", pdfPrefix: "12현가야금_", mrNamePrefix: "야금야금_"
+    },
+    "25": {
+      id: "25", label: "25현 가야금", short: "25현",
+      songs: SONGS25, genres: GENRES25, hasKey: true, mr: MR25, render: RENDER25,
+      mrDir: "mr25/", pdfDir: "pdf/songs25/", pdfPrefix: "25현가야금_", mrNamePrefix: "야금야금_25현_"
+    }
+  };
+  const INST_ORDER = ["12", "25"];
 
   const byId = id => document.getElementById(id);
   const $all = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
@@ -31,22 +53,65 @@
     const m = Math.floor(t / 60), s = Math.floor(t % 60);
     return m + ":" + String(s).padStart(2, "0");
   }
-  function songIndex(id) { return SONGS.findIndex(s => s.id === id); }
-  function songNo(s) { return pad2(songIndex(s.id) + 1); }
-  function songById(id) { return SONGS.find(x => x.id === id) || null; }
-  function isDuet(s) { return !!(s && ((s.measures2 && s.measures2.length) || s.measures2_notes)); }
-  function mrOf(s) { return MR_INFO[s.id] || null; }
-  function priceOf(s) { return isDuet(s) ? STORE.price.duet : STORE.price.single; }
-  function pdfFile(s) { return "pdf/songs/" + songNo(s) + "-" + s.id + ".pdf"; }
-  function safeName(s) { return String(s.title).replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim(); }
-  function pdfDownloadName(s) { return "12현가야금_" + songNo(s) + "_" + safeName(s) + ".pdf"; }
-  function mrDownloadName(s) {
-    const mr = mrOf(s);
-    return "야금야금_" + songNo(s) + "_" + safeName(s) + "_MR.mp3";
+  function instOf(id) { return INSTRUMENTS[id] || INSTRUMENTS["12"]; }
+  function keyOf(instId, s) { return instId + "::" + s.id; }
+  function parseKey(key) {
+    const str = String(key || "");
+    const i = str.indexOf("::");
+    if (i < 0) return { inst: "12", id: str };
+    return { inst: str.slice(0, i), id: str.slice(i + 2) };
   }
-  function fileLabel(s) { return mrOf(s) ? "PDF + 피아노 MR" : "PDF 악보"; }
+  function findSong(instId, id) {
+    const ins = instOf(instId);
+    return ins.songs.find(x => x.id === id) || null;
+  }
+  function songByKey(key) {
+    const p = parseKey(key);
+    if (!INSTRUMENTS[p.inst]) return null;
+    const s = findSong(p.inst, p.id);
+    return s ? { inst: p.inst, s: s, id: s.id, key: keyOf(p.inst, s) } : null;
+  }
+  function songIndexIn(instId, s) { return instOf(instId).songs.indexOf(s); }
+  function songNo(instId, s) {
+    return pad2(instId === "25" ? (s.no || songIndexIn(instId, s) + 1) : songIndexIn(instId, s) + 1);
+  }
+  function isDuet12(s) { return !!(s && ((s.measures2 && s.measures2.length) || s.measures2_notes)); }
+  function kindLabel(instId, s) { return instId === "25" ? "25현 독주" : (isDuet12(s) ? "2중주" : "단선율"); }
+  function keyInfo25(s) {
+    return (s && s.keySig === "Eb")
+      ? { sig: "Eb", short: "E♭ · ♭3", name: "E♭장조", pill: "E♭장조 · ♭3", flats: 3, cls: "kb-eb", note: "7·14·21번현 레(D)" }
+      : { sig: "Ab", short: "A♭ · ♭4", name: "A♭장조", pill: "A♭장조 · ♭4", flats: 4, cls: "kb-ab", note: "7·14·21번현 레♭(D♭)" };
+  }
+  function mrOf(instId, s) {
+    const ins = instOf(instId);
+    const m = ins.mr[s.id];
+    if (!m) return null;
+    const fname = String(m.file || "").split("/").pop();
+    return Object.assign({}, m, { href: ins.mrDir + fname });
+  }
+  function priceOf(instId, s) {
+    if (instId === "25") return STORE.price.solo25;
+    return isDuet12(s) ? STORE.price.duet : STORE.price.single;
+  }
+  function pdfHref(instId, s) { return instOf(instId).pdfDir + songNo(instId, s) + "-" + s.id + ".pdf"; }
+  function safeName(s) { return String(s.title).replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim(); }
+  function pdfDownloadName(instId, s) { return instOf(instId).pdfPrefix + songNo(instId, s) + "_" + safeName(s) + ".pdf"; }
+  function mrDownloadName(instId, s) { return instOf(instId).mrNamePrefix + songNo(instId, s) + "_" + safeName(s) + "_MR.mp3"; }
+  function fileLabel(instId, s) { return mrOf(instId, s) ? "PDF + 피아노 MR" : "PDF 악보"; }
+  function hashFor(key) { const p = parseKey(key); return "#song/" + p.inst + "/" + encodeURIComponent(p.id); }
+  function keyFromHash(h) {
+    if (!h || h.indexOf("#song/") !== 0) return null;
+    const rest = h.slice(6);
+    const m = /^(12|25)\//.exec(rest);
+    if (m) return m[1] + "::" + decodeURIComponent(rest.slice(3));
+    return "12::" + decodeURIComponent(rest);
+  }
 
   // ---------- 저장 (localStorage) ----------
+  function normalizeKey(k) {
+    const str = String(k);
+    return str.indexOf("::") >= 0 ? str : "12::" + str;
+  }
   function loadIds(key) {
     try {
       const raw = localStorage.getItem(key);
@@ -54,18 +119,48 @@
       const arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return [];
       const out = [];
-      arr.forEach(id => { if (typeof id === "string" && SONGS.some(s => s.id === id) && out.indexOf(id) < 0) out.push(id); });
+      let changed = false;
+      arr.forEach(id => {
+        if (typeof id !== "string") return;
+        const nk = normalizeKey(id);
+        if (nk !== id) changed = true;
+        if (songByKey(nk) && out.indexOf(nk) < 0) out.push(nk);
+      });
+      if (changed) saveIds(key, out);
       return out;
     } catch (e) { return []; }
   }
   function saveIds(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
-  function isDone(id) { try { return localStorage.getItem(STORE.donePrefix + id) === "1"; } catch (e) { return false; } }
-  function setDone(id, v) { try { if (v) localStorage.setItem(STORE.donePrefix + id, "1"); else localStorage.removeItem(STORE.donePrefix + id); } catch (e) {} }
+  function doneKeyFor(instId, id) { return STORE.donePrefix + (instId === "25" ? "25:" + id : id); }
+  function isDone(key) {
+    const p = parseKey(key);
+    try { return localStorage.getItem(doneKeyFor(p.inst, p.id)) === "1"; } catch (e) { return false; }
+  }
+  function setDone(key, v) {
+    const p = parseKey(key);
+    try {
+      if (v) localStorage.setItem(doneKeyFor(p.inst, p.id), "1");
+      else localStorage.removeItem(doneKeyFor(p.inst, p.id));
+    } catch (e) {}
+  }
 
   // ---------- 상태 ----------
-  const state = { genre: "all", query: "", currentId: null, drawerTab: "cart", rate: 1 };
+  const state = {
+    inst: "12",
+    genre: { "12": "all", "25": "all" },
+    key25: "all",
+    query: { "12": "", "25": "" },
+    lh25: "easy",
+    currentKey: null,
+    drawerTab: "cart",
+    rate: 1
+  };
   let cart = [];
   let wish = [];
+  try {
+    const m = sessionStorage.getItem("ga_web_25_lh_mode");
+    if (m === "easy" || m === "mid") state.lh25 = m;
+  } catch (e) {}
 
   // ---------- toast ----------
   let toastTimer = null;
@@ -79,22 +174,46 @@
   }
 
   // ---------- 필터 ----------
-  function songsInGenre() { return state.genre === "all" ? SONGS.slice() : SONGS.filter(s => s.genre === state.genre); }
-  function visibleSongs() {
-    const q = state.query.toLowerCase().trim();
+  function keyFiltered25() {
+    if (state.key25 === "all") return SONGS25.slice();
+    return SONGS25.filter(s => (s.keySig === "Eb" ? "Eb" : "Ab") === state.key25);
+  }
+  function genreBase(instId) {
+    return instId === "25" ? keyFiltered25() : instOf(instId).songs.slice();
+  }
+  function songsInGenre(instId) {
+    const g = state.genre[instId];
+    return genreBase(instId).filter(s => g === "all" || s.genre === g);
+  }
+  function haystack(instId, s) {
+    const mr = mrOf(instId, s) ? "피아노 mr 반주 mp3" : "mr 없음";
+    if (instId === "25") {
+      const k = keyInfo25(s);
+      const kind = "25현 독주 solo 양손 초급 중급 왼손";
+      const keyWords = s.keySig === "Eb" ? "eb e♭ 내림마" : "ab a♭ 내림가";
+      return [s.title, s.artist, s.sub || "", s.genre || "", s.difficulty || "", k.short, k.pill, k.name, k.sig, keyWords, kind, "pdf", mr].join(" ").toLowerCase();
+    }
+    const kind = isDuet12(s) ? "2중주 duet" : "단선율 single";
+    return [s.title, s.artist, s.sub || "", s.genre || "", kind, "12현", "pdf", mr].join(" ").toLowerCase();
+  }
+  function visibleSongs(instId) {
+    const q = (state.query[instId] || "").toLowerCase().trim();
     const toks = q ? q.split(/\s+/) : [];
-    return songsInGenre().filter(s => {
+    return songsInGenre(instId).filter(s => {
       if (!toks.length) return true;
-      const kind = isDuet(s) ? "2중주 duet" : "단선율 single";
-      const mr = mrOf(s) ? "피아노 mr 반주 mp3" : "mr 없음";
-      const hay = [s.title, s.artist, s.sub || "", s.genre || "", kind, "pdf", mr].join(" ").toLowerCase();
+      const hay = haystack(instId, s);
       return toks.every(t => hay.indexOf(t) >= 0);
     });
   }
-  function setGenre(g) {
-    state.genre = g || "all";
-    renderTabs();
-    renderGrid();
+  function listSummaryText(instId, list) {
+    const ins = instOf(instId);
+    const parts = [ins.label];
+    if (instId === "25" && state.key25 !== "all") parts.push(state.key25 === "Eb" ? "E♭ · ♭3" : "A♭ · ♭4");
+    parts.push(state.genre[instId] === "all" ? "전체" : state.genre[instId]);
+    let txt = parts.join(" · ") + " " + list.length + "곡";
+    if (list.length !== ins.songs.length) txt += " · 전체 " + ins.songs.length + "곡";
+    if (state.query[instId]) txt += " · ‘" + state.query[instId] + "’ 검색";
+    return txt;
   }
 
   // ---------- 머리글 개수 ----------
@@ -107,104 +226,189 @@
     if (dwc) dwc.textContent = String(wish.length);
   }
 
+  // ---------- 악기 탭 ----------
+  function renderInstTabs() {
+    const el = byId("instTabs");
+    if (!el) return;
+    el.innerHTML = "";
+    INST_ORDER.forEach(id => {
+      const ins = instOf(id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "inst-tab" + (state.inst === id ? " on" : "");
+      b.setAttribute("role", "tab");
+      b.dataset.inst = id;
+      b.setAttribute("aria-selected", state.inst === id ? "true" : "false");
+      b.innerHTML = esc(ins.label) + " <small>(" + ins.songs.length + ")</small>";
+      b.addEventListener("click", () => setInst(id));
+      el.appendChild(b);
+    });
+  }
+  function setInst(id) {
+    if (!INSTRUMENTS[id] || state.inst === id) return;
+    state.inst = id;
+    const searchEl = byId("searchInput");
+    if (searchEl) searchEl.value = state.query[id] || "";
+    renderInstTabs();
+    renderGenreTabs();
+    renderKeyTabs();
+    renderGrid();
+  }
+
   // ---------- 장르 탭 ----------
-  function renderTabs() {
-    const tabsEl = byId("genreTabs");
-    if (!tabsEl) return;
-    tabsEl.innerHTML = "";
-    const items = [{ key: "all", label: "전체", n: SONGS.length }].concat(GENRES.map(g => ({
-      key: g, label: g, n: SONGS.filter(s => s.genre === g).length
+  function renderGenreTabs() {
+    const el = byId("genreTabs");
+    if (!el) return;
+    const instId = state.inst, ins = instOf(instId);
+    const base = genreBase(instId);
+    const items = [{ key: "all", label: "전체", n: base.length }].concat(ins.genres.map(g => ({
+      key: g, label: g, n: base.filter(s => s.genre === g).length
     })));
+    el.innerHTML = "";
     items.forEach(it => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "genre-tab" + (state.genre === it.key ? " on" : "");
+      b.className = "genre-tab" + (state.genre[instId] === it.key ? " on" : "");
       b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", state.genre === it.key ? "true" : "false");
+      b.setAttribute("aria-selected", state.genre[instId] === it.key ? "true" : "false");
+      b.dataset.genre = it.key;
       b.appendChild(document.createTextNode(it.label + " "));
       const sm = document.createElement("small");
       sm.textContent = String(it.n);
       b.appendChild(sm);
-      b.addEventListener("click", () => { if (state.genre !== it.key) setGenre(it.key); });
-      tabsEl.appendChild(b);
+      b.addEventListener("click", () => {
+        if (state.genre[instId] === it.key) return;
+        state.genre[instId] = it.key;
+        renderGenreTabs();
+        renderGrid();
+      });
+      el.appendChild(b);
+    });
+  }
+
+  // ---------- 25현 조율 탭 ----------
+  function renderKeyTabs() {
+    const el = byId("keyTabs");
+    if (!el) return;
+    const instId = state.inst;
+    if (instId !== "25") {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = "";
+    const nEb = SONGS25.filter(s => s.keySig === "Eb").length;
+    const nAb = SONGS25.filter(s => s.keySig === "Ab").length;
+    const items = [
+      { key: "all", label: "전체", n: SONGS25.length },
+      { key: "Eb", label: "E♭ · ♭3", n: nEb },
+      { key: "Ab", label: "A♭ · ♭4", n: nAb }
+    ];
+    items.forEach(it => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "key-tab" + (state.key25 === it.key ? " on" : "");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", state.key25 === it.key ? "true" : "false");
+      b.dataset.key = it.key;
+      b.appendChild(document.createTextNode(it.label + " "));
+      const sm = document.createElement("small");
+      sm.textContent = String(it.n);
+      b.appendChild(sm);
+      b.addEventListener("click", () => {
+        if (state.key25 === it.key) return;
+        state.key25 = it.key;
+        renderKeyTabs();
+        renderGenreTabs();
+        renderGrid();
+      });
+      el.appendChild(b);
     });
   }
 
   // ---------- 타이포 표지 ----------
-  function coverInner(s) {
-    const duet = isDuet(s);
+  function coverInner(instId, s) {
+    const no = songNo(instId, s);
+    const badge = instId === "25" ? "25현 독주" : (isDuet12(s) ? "2중주" : "단선율");
+    const footMeta = instId === "25" ? (keyInfo25(s).short + " · 초급/중급") : ((s.meter || "") + " · " + (s.tempo || ""));
     return `
-      <span class="cover-top"><span class="cover-genre">${esc(s.genre || "")}</span><span class="cover-no">No.${songNo(s)}</span></span>
+      <span class="cover-top"><span class="cover-genre">${esc(s.genre || instOf(instId).label)}</span><span class="cover-no">No.${no}</span></span>
       <span class="cover-mid"><span class="cover-title">${esc(s.title)}</span><span class="cover-artist">${esc(s.artist)}</span></span>
-      <span class="cover-foot"><span class="arr-badge${duet ? "" : " single"}">${duet ? "2중주" : "단선율"}</span><span class="cover-meta">${esc(s.meter)} · ${esc(s.tempo)}</span></span>`;
+      <span class="cover-foot"><span class="arr-badge${(instId === "12" && !isDuet12(s)) ? " single" : ""}">${esc(badge)}</span><span class="cover-meta">${esc(footMeta)}</span></span>`;
   }
 
-  function cardHtml(s) {
-    const inCart = cart.indexOf(s.id) >= 0;
-    const inWish = wish.indexOf(s.id) >= 0;
+  function cardHtml(instId, s) {
+    const key = keyOf(instId, s);
+    const inCart = cart.indexOf(key) >= 0;
+    const inWish = wish.indexOf(key) >= 0;
+    const no = songNo(instId, s);
+    const shortTitle = String(s.title).split(" (")[0];
+    const shortArtist = String(s.artist || "").split(" (")[0];
+    let gpMeta, metaHtml;
+    if (instId === "25") {
+      const k = keyInfo25(s);
+      gpMeta = k.short + " · " + (s.difficulty || "");
+      metaHtml = `<span class="kb ${k.cls}">${esc(k.short)}</span> ${esc(s.difficulty || "")}`;
+    } else {
+      const duet = isDuet12(s);
+      gpMeta = (duet ? "2중주" : "단선율") + " · " + (s.meter || "");
+      metaHtml = esc((duet ? "2중주" : "단선율") + " · " + (s.meter || ""));
+    }
     return `
-      <article class="product-card" data-id="${esc(s.id)}">
-        <a class="cover" href="#song/${encodeURIComponent(s.id)}" data-song-link="${esc(s.id)}" aria-label="${esc(s.title)} 상세 보기">
-          ${coverInner(s)}
+      <article class="genreCard" data-key="${esc(key)}">
+        <button class="genreHeart${inWish ? " on" : ""}" type="button" data-wish-key="${esc(key)}" aria-pressed="${inWish ? "true" : "false"}" aria-label="${esc(shortTitle)} ${inWish ? "찜 해제" : "찜하기"}">${inWish ? "♥" : "♡"}</button>
+        <a class="gc-link" href="${hashFor(key)}" data-song-key="${esc(key)}" aria-label="${esc(shortTitle)} 상세 보기">
+          <div class="genreCover"><div class="genrePaper"><small>YAGEUM YAGEUM · ${no}</small><strong>${esc(shortTitle)}</strong><span>${esc(shortArtist)}</span><span class="gp-meta">${esc(gpMeta)}</span></div></div>
+          <h3>${esc(shortTitle)}</h3>
+          <div class="genreMeta">${esc(shortArtist)} · ${metaHtml}</div>
         </a>
-        <div class="card-body">
-          <div class="card-info">
-            <span class="card-price">${fmtWon(priceOf(s))}</span>
-            <span class="card-files">${fileLabel(s)}</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn-cart${inCart ? " in" : ""}" type="button" data-cart-id="${esc(s.id)}" aria-pressed="${inCart ? "true" : "false"}" aria-label="${esc(s.title)} ${inCart ? "장바구니에서 빼기" : "장바구니 담기"}">${inCart ? "담김 ✓" : "장바구니 담기"}</button>
-            <button class="btn-wish${inWish ? " on" : ""}" type="button" data-wish-id="${esc(s.id)}" aria-pressed="${inWish ? "true" : "false"}" aria-label="${esc(s.title)} ${inWish ? "찜 해제" : "찜하기"}">${inWish ? "♥" : "♡"}</button>
-          </div>
+        <div class="genreFoot">
+          <span class="genrePrice">${fmtWon(priceOf(instId, s))}</span>
+          <button class="genreAdd${inCart ? " in" : ""}" type="button" data-cart-key="${esc(key)}" aria-pressed="${inCart ? "true" : "false"}" aria-label="${esc(shortTitle)} ${inCart ? "장바구니에서 빼기" : "장바구니 담기"}">${inCart ? "담김 ✓" : "장바구니 담기"}</button>
         </div>
       </article>`;
   }
 
   function renderGrid() {
-    const grid = byId("songGrid"), empty = byId("listEmpty"), summary = byId("listSummary");
+    const grid = byId("genreGrid"), empty = byId("genreEmpty"), result = byId("genreResult");
     if (!grid) return;
-    const list = visibleSongs();
-    grid.innerHTML = list.map(cardHtml).join("");
+    const list = visibleSongs(state.inst);
+    grid.innerHTML = list.map(s => cardHtml(state.inst, s)).join("");
     if (empty) {
       if (!list.length) {
         empty.hidden = false;
-        empty.innerHTML = `<b>조건에 맞는 곡이 없어요</b>검색어나 장르 탭을 바꿔 보세요.<br><button class="btn btn-sm" type="button" id="resetFilter">전체 곡 보기</button>`;
+        empty.innerHTML = `<b>조건에 맞는 곡이 없어요</b>검색어나 장르·조율 탭을 바꿔 보세요.<br><button class="btn btn-sm" type="button" id="resetFilter">전체 곡 보기</button>`;
       } else {
         empty.hidden = true;
         empty.innerHTML = "";
       }
     }
-    if (summary) {
-      const base = state.genre === "all" ? "전체" : state.genre;
-      let txt = `${base} ${list.length}곡`;
-      if (list.length !== SONGS.length) txt += ` · 전체 ${SONGS.length}곡`;
-      if (state.query) txt += ` · ‘${state.query}’ 검색`;
-      summary.textContent = txt;
-    }
+    if (result) result.textContent = listSummaryText(state.inst, list);
   }
 
   // ---------- 장바구니 · 찜 ----------
-  function addToCart(id, silent) {
-    if (!songById(id)) return;
-    if (cart.indexOf(id) < 0) {
-      cart.push(id);
+  function addToCart(key, silent) {
+    if (!songByKey(key)) return;
+    if (cart.indexOf(key) < 0) {
+      cart.push(key);
       saveIds(STORE.cartKey, cart);
       if (!silent) toast("장바구니에 담았어요.");
     }
     refreshShopUI();
   }
-  function toggleCart(id) {
-    if (!songById(id)) return;
-    const i = cart.indexOf(id);
+  function toggleCart(key) {
+    if (!songByKey(key)) return;
+    const i = cart.indexOf(key);
     if (i >= 0) { cart.splice(i, 1); saveIds(STORE.cartKey, cart); toast("장바구니에서 뺐어요."); }
-    else { cart.push(id); saveIds(STORE.cartKey, cart); toast("장바구니에 담았어요."); }
+    else { cart.push(key); saveIds(STORE.cartKey, cart); toast("장바구니에 담았어요."); }
     refreshShopUI();
   }
-  function toggleWish(id) {
-    if (!songById(id)) return;
-    const i = wish.indexOf(id);
+  function toggleWish(key) {
+    if (!songByKey(key)) return;
+    const i = wish.indexOf(key);
     if (i >= 0) { wish.splice(i, 1); saveIds(STORE.wishKey, wish); toast("찜한 곡에서 뺐어요."); }
-    else { wish.push(id); saveIds(STORE.wishKey, wish); toast("찜한 곡에 추가했어요."); }
+    else { wish.push(key); saveIds(STORE.wishKey, wish); toast("찜한 곡에 추가했어요."); }
     refreshShopUI();
   }
   function refreshShopUI() {
@@ -215,9 +419,32 @@
     if (drawer && !drawer.hidden) renderDrawer();
   }
 
+  // ---------- 예전 버건디 목록의 찜(genreSaved)을 새 찜 목록으로 합친다 ----------
+  function migrateLegacyWish() {
+    try {
+      const raw = localStorage.getItem("genreSaved");
+      if (!raw) return;
+      const old = JSON.parse(raw);
+      if (Array.isArray(old) && old.length) {
+        const merged = wish.slice();
+        old.forEach(id => {
+          if (typeof id !== "string") return;
+          const k = "12::" + id;
+          if (merged.indexOf(k) < 0 && findSong("12", id)) merged.push(k);
+        });
+        wish = merged;
+        saveIds(STORE.wishKey, wish);
+      }
+      localStorage.removeItem("genreSaved");
+    } catch (e) {}
+  }
+
   // ---------- 장바구니 · 찜 드로어 ----------
-  function miniThumb(s) {
-    return `<span class="d-thumb" aria-hidden="true"><b>No.${songNo(s)}</b><span>${isDuet(s) ? "2중주" : "단선율"}</span></span>`;
+  function miniThumb(instId, s) {
+    return `<span class="d-thumb" aria-hidden="true"><b>No.${songNo(instId, s)}</b><span>${instId === "25" ? "25현 독주" : (isDuet12(s) ? "12현 2중주" : "12현 단선율")}</span></span>`;
+  }
+  function cartLine(it) {
+    return `- ${it.s.title} (${it.s.artist}) [${instOf(it.inst).label} · ${kindLabel(it.inst, it.s)}]`;
   }
   function renderDrawer() {
     const body = byId("drawerBody"), foot = byId("drawerFoot");
@@ -229,27 +456,30 @@
     renderCounts();
 
     if (onCart) {
-      const items = cart.map(songById).filter(Boolean);
+      const items = cart.map(songByKey).filter(Boolean);
       if (!items.length) {
         body.innerHTML = `<div class="drawer-empty"><b>장바구니가 비어 있어요</b>마음에 드는 곡의 ‘장바구니 담기’를 눌러 보세요.</div>`;
         foot.hidden = true;
         foot.innerHTML = "";
         return;
       }
-      body.innerHTML = items.map(s => `
+      body.innerHTML = items.map(it => {
+        const s = it.s, instId = it.inst, key = it.key;
+        return `
         <article class="d-item">
-          ${miniThumb(s)}
+          ${miniThumb(instId, s)}
           <div class="d-info">
             <h3 class="d-item-title">${esc(s.title)}</h3>
             <p class="d-item-sub">${esc(s.artist)}</p>
-            <p class="d-item-meta">${isDuet(s) ? "2중주" : "단선율"} · ${fileLabel(s)}</p>
+            <p class="d-item-meta">${esc(instOf(instId).label)} · ${esc(kindLabel(instId, s))} · ${fileLabel(instId, s)}</p>
           </div>
           <div class="d-item-side">
-            <span class="d-item-price">${fmtWon(priceOf(s))}</span>
-            <button class="d-remove" type="button" data-cart-id="${esc(s.id)}" aria-label="${esc(s.title)} 장바구니에서 빼기">빼기</button>
+            <span class="d-item-price">${fmtWon(priceOf(instId, s))}</span>
+            <button class="d-remove" type="button" data-cart-key="${esc(key)}" aria-label="${esc(s.title)} 장바구니에서 빼기">빼기</button>
           </div>
-        </article>`).join("");
-      const total = items.reduce((sum, s) => sum + priceOf(s), 0);
+        </article>`;
+      }).join("");
+      const total = items.reduce((sum, it) => sum + priceOf(it.inst, it.s), 0);
       foot.hidden = false;
       foot.innerHTML = `
         <div class="sum-row"><span>예상 합계 <small style="font-weight:500;color:var(--muted);font-size:11px">(${items.length}곡)</small></span><b>${fmtWon(total)}</b></div>
@@ -270,28 +500,29 @@
         openInquiry("", { fromCart: true });
       });
     } else {
-      const items = wish.map(songById).filter(Boolean);
+      const items = wish.map(songByKey).filter(Boolean);
       foot.hidden = true;
       foot.innerHTML = "";
       if (!items.length) {
-        body.innerHTML = `<div class="drawer-empty"><b>아직 찜한 곡이 없어요</b>곡 표지나 상세 화면의 ♡를 눌러 찜한 곡을 모아 보세요.</div>`;
+        body.innerHTML = `<div class="drawer-empty"><b>아직 찜한 곡이 없어요</b>곡 표지의 ♡나 상세 화면의 ‘찜하기’를 눌러 찜한 곡을 모아 보세요.</div>`;
         return;
       }
-      body.innerHTML = items.map(s => {
-        const inCart = cart.indexOf(s.id) >= 0;
+      body.innerHTML = items.map(it => {
+        const s = it.s, instId = it.inst, key = it.key;
+        const inCart = cart.indexOf(key) >= 0;
         return `
         <article class="d-item">
-          ${miniThumb(s)}
+          ${miniThumb(instId, s)}
           <div class="d-info">
             <h3 class="d-item-title">${esc(s.title)}</h3>
             <p class="d-item-sub">${esc(s.artist)}</p>
-            <p class="d-item-meta">${isDuet(s) ? "2중주" : "단선율"} · ${fileLabel(s)}</p>
+            <p class="d-item-meta">${esc(instOf(instId).label)} · ${esc(kindLabel(instId, s))} · ${fileLabel(instId, s)}</p>
           </div>
           <div class="d-item-side">
-            <span class="d-item-price">${fmtWon(priceOf(s))}</span>
+            <span class="d-item-price">${fmtWon(priceOf(instId, s))}</span>
             <span style="display:flex;gap:8px;align-items:center">
-              <button class="d-item-add${inCart ? " in" : ""}" type="button" data-wish-cart="${esc(s.id)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "담김" : "담기"}</button>
-              <button class="d-remove" type="button" data-wish-id="${esc(s.id)}" aria-label="${esc(s.title)} 찜 해제">빼기</button>
+              <button class="d-item-add${inCart ? " in" : ""}" type="button" data-wish-cart="${esc(key)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "담김" : "담기"}</button>
+              <button class="d-remove" type="button" data-wish-key="${esc(key)}" aria-label="${esc(s.title)} 찜 해제">빼기</button>
             </span>
           </div>
         </article>`;
@@ -318,7 +549,7 @@
 
   // ---------- MR 플레이어 (배속 · A-B 구간 반복) ----------
   const Player = (function () {
-    let audio = null, boundId = null, rate = state.rate;
+    let audio = null, boundKey = null, rate = state.rate;
     let ab = { a: null, b: null, active: false };
     let seeking = false, raf = 0, dur = 0;
 
@@ -430,15 +661,15 @@
       raf = 0;
       if (audio) { try { audio.pause(); } catch (e) {} }
       audio = null;
-      boundId = null;
+      boundKey = null;
       ab = { a: null, b: null, active: false };
       dur = 0;
       seeking = false;
     }
-    function bind(audioEl, songId, info) {
+    function bind(audioEl, songKey, info) {
       unbind();
       audio = audioEl || null;
-      boundId = songId || null;
+      boundKey = songKey || null;
       ab = { a: null, b: null, active: false };
       dur = info && info.dur ? info.dur : 0;
       setPlaying(false);
@@ -492,25 +723,27 @@
       paintTime();
     }
     function getState() {
-      return { boundId, rate, ab: { a: ab.a, b: ab.b, active: ab.active }, dur, playing: !!(audio && !audio.paused), currentTime: audio ? audio.currentTime : 0 };
+      return { boundKey, rate, ab: { a: ab.a, b: ab.b, active: ab.active }, dur, playing: !!(audio && !audio.paused), currentTime: audio ? audio.currentTime : 0 };
     }
     return { bind, unbind, setRate, getState };
   })();
 
   // ---------- 곡 상세 ----------
-  function navFor(s) {
-    const list = visibleSongs();
-    return list.indexOf(s) >= 0 ? list : songsInGenre();
+  function navFor(instId, s) {
+    const list = visibleSongs(instId);
+    if (list.indexOf(s) >= 0) return list;
+    const g = songsInGenre(instId);
+    return g.indexOf(s) >= 0 ? g : instOf(instId).songs.slice();
   }
 
   function syncDetailButtons() {
-    const id = state.currentId;
-    if (!id) return;
-    const s = songById(id);
-    if (!s) return;
+    const key = state.currentKey;
+    if (!key) return;
+    const it = songByKey(key);
+    if (!it) return;
     const cb = byId("detailCartBtn");
     if (cb) {
-      const on = cart.indexOf(id) >= 0;
+      const on = cart.indexOf(key) >= 0;
       cb.classList.toggle("in", on);
       cb.classList.toggle("btn-accent", !on);
       cb.setAttribute("aria-pressed", on ? "true" : "false");
@@ -518,22 +751,23 @@
     }
     const wb = byId("detailWishBtn");
     if (wb) {
-      const on = wish.indexOf(id) >= 0;
+      const on = wish.indexOf(key) >= 0;
       wb.classList.toggle("wish-on", on);
       wb.setAttribute("aria-pressed", on ? "true" : "false");
       wb.textContent = on ? "♥ 찜한 곡" : "♡ 찜하기";
     }
     const db = byId("doneBtn");
     if (db) {
-      const on = isDone(id);
+      const on = isDone(key);
       db.classList.toggle("done-on", on);
       db.setAttribute("aria-pressed", on ? "true" : "false");
       db.textContent = on ? "연주 완료 ✓" : "연주 완료 표시";
     }
   }
 
-  function playerHtml(s) {
-    const mr = mrOf(s);
+  function playerHtml(instId, s) {
+    const mr = mrOf(instId, s);
+    const k = instId === "25" ? keyInfo25(s) : null;
     if (!mr) {
       return `
       <section class="player-card mr-empty" aria-label="피아노 MR 반주 안내">
@@ -547,7 +781,7 @@
         </div>
       </section>`;
     }
-    const href = encodeURI(mr.file);
+    const href = encodeURI(mr.href);
     const speedBtns = STORE.rates.map(r =>
       `<button class="speed-btn${Math.abs(r - state.rate) < 0.001 ? " on" : ""}" type="button" data-speed="${r}" aria-pressed="${Math.abs(r - state.rate) < 0.001 ? "true" : "false"}">${r}x</button>`
     ).join("");
@@ -583,70 +817,121 @@
         </div>
         <p class="ab-status" id="abStatus">A 지점은 반복 시작, B 지점은 반복 끝이에요.</p>
         <div class="player-foot">
-          <p class="player-note">첫 1마디는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.</p>
-          <div class="player-links"><a class="text-link" href="${href}" download="${esc(mrDownloadName(s))}">이 곡 MP3 내려받기</a></div>
+          <p class="player-note">첫 1마디는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.${instId === "25" ? " (24kbps 모노 MP3)" : ""}</p>
+          <div class="player-links"><a class="text-link" href="${href}" download="${esc(mrDownloadName(instId, s))}">이 곡 MP3 내려받기</a></div>
         </div>
         <audio class="mr-audio" id="mrAudio" preload="metadata" src="${href}"></audio>
       </section>`;
   }
 
-  function renderDetail(s) {
+  const LEGEND12 = {
+    duet: '<span><b>위 단</b> 가야금 1 · 주선율+가사</span><span><b>아래 단</b> 가야금 2 · 베이스·분산화음</span><span><b>숫자</b> 현 번호 1~12</span>',
+    part1: '<span><b>가야금 1파트</b> 주선율 + 가사</span><span><b>위 숫자</b> 현 번호 1~12</span>',
+    part2: '<span><b>가야금 2파트</b> 저음 베이스 + 분산화음</span><span><b>위 숫자</b> 현 번호 1~12</span>',
+    single: '<span><b>위 숫자</b> 현 번호 1~12</span><span><b>아래 가사</b> 노랫말</span>'
+  };
+  const LEGEND25 = {
+    easy: '<span><b>위 단</b> 오른손 · 주선율+가사</span><span><b>아래 단</b> 왼손 · 초급 (베이스·5도 1~2음)</span><span><b>숫자</b> 현 번호 1~25</span>',
+    mid: '<span><b>위 단</b> 오른손 · 주선율+가사</span><span><b>아래 단</b> 왼손 · 중급 (4분음표 분산화음)</span><span><b>숫자</b> 현 번호 1~25</span>'
+  };
+
+  function renderDetail(key) {
     const body = byId("detailBody");
     if (!body) return;
-    const duet = isDuet(s);
-    const mr = mrOf(s);
-    const inCart = cart.indexOf(s.id) >= 0;
-    const inWish = wish.indexOf(s.id) >= 0;
-    const done = isDone(s.id);
-    const pdfHref = encodeURI(pdfFile(s));
-    const nav = navFor(s);
+    const it = songByKey(key);
+    if (!it) return;
+    const instId = it.inst, s = it.s;
+    const ins = instOf(instId);
+    const duet = instId === "12" && isDuet12(s);
+    const mr = mrOf(instId, s);
+    const inCart = cart.indexOf(key) >= 0;
+    const inWish = wish.indexOf(key) >= 0;
+    const done = isDone(key);
+    const pdfHrefVal = encodeURI(pdfHref(instId, s));
+    const no = songNo(instId, s);
+    const nav = navFor(instId, s);
     const ni = nav.indexOf(s);
-    const partsHtml = duet ? `
+
+    let partsHtml = "";
+    if (instId === "12" && duet) {
+      partsHtml = `
       <div class="part-tabs" role="tablist" aria-label="악보 보기 선택">
         <button type="button" class="part-tab on" data-mode="duet" role="tab" aria-selected="true">2중주 전체</button>
         <button type="button" class="part-tab" data-mode="part1" role="tab" aria-selected="false">가야금 1</button>
         <button type="button" class="part-tab" data-mode="part2" role="tab" aria-selected="false">가야금 2</button>
-      </div>` : "";
-    const legendHtml = duet
-      ? '<span><b>위 단</b> 가야금 1 · 주선율+가사</span><span><b>아래 단</b> 가야금 2 · 베이스·분산화음</span><span><b>숫자</b> 현 번호 1~12</span>'
-      : '<span><b>위 숫자</b> 현 번호 1~12</span><span><b>아래 가사</b> 노랫말</span>';
+      </div>`;
+    } else if (instId === "25") {
+      const easyOn = state.lh25 !== "mid";
+      partsHtml = `
+      <div class="part-tabs" role="tablist" aria-label="왼손 난이도 선택">
+        <button type="button" class="part-tab${easyOn ? " on" : ""}" data-mode="easy" role="tab" aria-selected="${easyOn ? "true" : "false"}">초급 (왼손 1~2음)</button>
+        <button type="button" class="part-tab${!easyOn ? " on" : ""}" data-mode="mid" role="tab" aria-selected="${!easyOn ? "true" : "false"}">중급 (왼손 화음·분산)</button>
+      </div>`;
+    }
+
+    let legendHtml;
+    if (instId === "25") legendHtml = LEGEND25[state.lh25] || LEGEND25.easy;
+    else legendHtml = duet ? LEGEND12.duet : LEGEND12.single;
+
+    let scoreSvg = "";
+    if (instId === "25") {
+      scoreSvg = RENDER25 ? RENDER25(s, state.lh25) : "";
+    } else {
+      scoreSvg = RENDER12 ? RENDER12(s, duet ? "duet" : "single") : "";
+    }
+
+    const k25 = instId === "25" ? keyInfo25(s) : null;
+    const kicker = instId === "25"
+      ? `${esc(s.genre || "25현 가야금")} · No.${no} · 25현 가야금`
+      : `${esc(s.genre || "12현 가야금")} · No.${no}`;
+    const pills = instId === "25"
+      ? `<span class="pill pill-accent">${esc(s.genre || "")}</span>
+         <span class="pill">25현 독주 · 양손 대보표</span>
+         <span class="pill ${k25.cls}">${esc(k25.pill)}</span>
+         <span class="pill">${esc(s.difficulty || "")}</span>
+         <span class="pill">${esc(s.meter)}</span>
+         <span class="pill">${esc(s.tempo)}</span>
+         <span class="pill">${s.bars}마디</span>`
+      : `<span class="pill pill-accent">${esc(s.genre || "")}</span>
+         <span class="pill">${duet ? "2중주 · 가야금 1·2" : "단선율"}</span>
+         <span class="pill">${esc(s.meter)}</span>
+         <span class="pill">${esc(s.tempo)}</span>
+         <span class="pill">${s.bars}마디</span>`;
+    const sideNote = instId === "25"
+      ? "표지는 곡명·아티스트·장르·조율(키) 정보예요. 오선보는 미리보기와 이 곡 PDF에서 확인할 수 있어요."
+      : "표지는 곡명·아티스트·장르·편성 정보예요. 오선보는 미리보기와 이 곡 PDF에서 확인할 수 있어요.";
+    const priceNote = `${mr ? "악보 PDF + 피아노 MR(MP3)" : "악보 PDF"}${instId === "25" ? " · 초급/중급 왼손 수록" : ""} · 정식 판매 전 예정가<br>회원가입 · 결제 미연동`;
 
     body.innerHTML = `
       <article class="detail">
         <div class="detail-grid">
           <aside class="detail-side">
-            <div class="cover big">${coverInner(s)}</div>
-            <p class="detail-side-note">표지는 곡명·아티스트·장르·편성 정보예요. 오선보는 미리보기와 이 곡 PDF에서 확인할 수 있어요.</p>
+            <div class="cover big">${coverInner(instId, s)}</div>
+            <p class="detail-side-note">${sideNote}</p>
           </aside>
           <div class="detail-main">
             <header class="d-head">
-              <p class="kicker">${esc(s.genre || "12현 가야금")} · No.${songNo(s)}</p>
+              <p class="kicker">${kicker}</p>
               <h1 class="d-title">${esc(s.title)}</h1>
               <p class="d-artist">${esc(s.artist)}</p>
               ${s.sub ? `<p class="d-sub">${esc(s.sub)}</p>` : ""}
-              <div class="meta-row">
-                <span class="pill pill-accent">${esc(s.genre || "")}</span>
-                <span class="pill">${duet ? "2중주 · 가야금 1·2" : "단선율"}</span>
-                <span class="pill">${esc(s.meter)}</span>
-                <span class="pill">${esc(s.tempo)}</span>
-                <span class="pill">${s.bars}마디</span>
-              </div>
+              <div class="meta-row">${pills}</div>
             </header>
 
             <div class="d-price-row">
-              <div class="d-price">${fmtWon(priceOf(s))}<small>곡별 상품 · 1곡</small></div>
-              <div class="d-price-note">${mr ? "악보 PDF + 피아노 MR(MP3)" : "악보 PDF"} · 정식 판매 전 예정가<br>회원가입 · 결제 미연동</div>
+              <div class="d-price">${fmtWon(priceOf(instId, s))}<small>곡별 상품 · 1곡</small></div>
+              <div class="d-price-note">${priceNote}</div>
             </div>
 
             <div class="d-actions">
-              <button class="btn ${inCart ? "in" : "btn-accent"}" type="button" id="detailCartBtn" data-cart-id="${esc(s.id)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "장바구니에 담김 ✓" : "장바구니 담기"}</button>
-              <button class="btn${inWish ? " wish-on" : ""}" type="button" id="detailWishBtn" data-wish-id="${esc(s.id)}" aria-pressed="${inWish ? "true" : "false"}">${inWish ? "♥ 찜한 곡" : "♡ 찜하기"}</button>
-              <a class="btn btn-dark" href="${pdfHref}" download="${esc(pdfDownloadName(s))}">이 곡 PDF 내려받기</a>
-              <a class="btn" href="${pdfHref}" target="_blank" rel="noopener noreferrer">PDF 새 창에서 보기</a>
+              <button class="btn ${inCart ? "in" : "btn-accent"}" type="button" id="detailCartBtn" data-cart-key="${esc(key)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "장바구니에 담김 ✓" : "장바구니 담기"}</button>
+              <button class="btn${inWish ? " wish-on" : ""}" type="button" id="detailWishBtn" data-wish-key="${esc(key)}" aria-pressed="${inWish ? "true" : "false"}">${inWish ? "♥ 찜한 곡" : "♡ 찜하기"}</button>
+              <a class="btn btn-dark" href="${pdfHrefVal}" download="${esc(pdfDownloadName(instId, s))}">이 곡 PDF 내려받기</a>
+              <a class="btn" href="${pdfHrefVal}" target="_blank" rel="noopener noreferrer">PDF 새 창에서 보기</a>
               <button class="btn${done ? " done-on" : ""}" type="button" id="doneBtn" aria-pressed="${done ? "true" : "false"}">${done ? "연주 완료 ✓" : "연주 완료 표시"}</button>
             </div>
 
-            ${playerHtml(s)}
+            ${playerHtml(instId, s)}
 
             <section class="score-section" aria-label="오선보 미리보기">
               <div class="score-head">
@@ -657,7 +942,7 @@
                 </div>
               </div>
               <div class="legend-row" id="scoreLegend">${legendHtml}</div>
-              <div class="score-card"><div class="score-scroll" id="scoreScroll">${renderScore(s, duet ? "duet" : "single")}</div></div>
+              <div class="score-card"><div class="score-scroll" id="scoreScroll">${scoreSvg}</div></div>
             </section>
 
             <section class="tip-card">
@@ -676,14 +961,29 @@
         </div>
       </article>`;
 
-    // 악보 보기 전환
-    if (duet) {
+    // 악보 보기 전환 — 12현 2중주(2중주 전체/가야금 1/가야금 2) · 25현(초급/중급)
+    if (instId === "25") {
       const partTabs = $all(".part-tab", body);
-      const legends = {
-        duet: '<span><b>위 단</b> 가야금 1 · 주선율+가사</span><span><b>아래 단</b> 가야금 2 · 베이스·분산화음</span><span><b>숫자</b> 현 번호 1~12</span>',
-        part1: '<span><b>가야금 1파트</b> 주선율 + 가사</span><span><b>위 숫자</b> 현 번호 1~12</span>',
-        part2: '<span><b>가야금 2파트</b> 저음 베이스 + 분산화음</span><span><b>위 숫자</b> 현 번호 1~12</span>'
+      const setMode = mode => {
+        state.lh25 = mode === "mid" ? "mid" : "easy";
+        try { sessionStorage.setItem("ga_web_25_lh_mode", state.lh25); } catch (e) {}
+        partTabs.forEach(t => {
+          const on = t.dataset.mode === state.lh25;
+          t.classList.toggle("on", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        const sc = byId("scoreScroll");
+        if (!sc || !RENDER25) return;
+        sc.classList.remove("zoom");
+        sc.innerHTML = RENDER25(s, state.lh25);
+        const legendEl = byId("scoreLegend");
+        if (legendEl) legendEl.innerHTML = LEGEND25[state.lh25];
+        const zb = byId("zoomBtn"); if (zb) zb.textContent = "크게 보기";
       };
+      partTabs.forEach(t => t.addEventListener("click", () => setMode(t.dataset.mode)));
+    } else if (duet) {
+      const partTabs = $all(".part-tab", body);
+      const legends = { duet: LEGEND12.duet, part1: LEGEND12.part1, part2: LEGEND12.part2 };
       const setMode = mode => {
         partTabs.forEach(t => {
           const on = t.dataset.mode === mode;
@@ -693,7 +993,7 @@
         const sc = byId("scoreScroll");
         if (!sc) return;
         sc.classList.remove("zoom");
-        sc.innerHTML = renderScore(s, mode);
+        sc.innerHTML = RENDER12(s, mode);
         const legendEl = byId("scoreLegend");
         if (legendEl && legends[mode]) legendEl.innerHTML = legends[mode];
         const zb = byId("zoomBtn"); if (zb) zb.textContent = "크게 보기";
@@ -709,45 +1009,48 @@
     });
     const doneBtn = byId("doneBtn");
     if (doneBtn) doneBtn.addEventListener("click", () => {
-      const v = !isDone(s.id);
-      setDone(s.id, v);
+      const v = !isDone(key);
+      setDone(key, v);
       syncDetailButtons();
       toast(v ? "연주 완료로 표시했어요." : "연주 완료 표시를 해제했어요.");
     });
     const prev = byId("prevBtn"), next = byId("nextBtn");
-    if (prev && !prev.disabled) prev.addEventListener("click", () => openSong(nav[ni - 1].id, true));
-    if (next && !next.disabled) next.addEventListener("click", () => openSong(nav[ni + 1].id, true));
+    if (prev && !prev.disabled) prev.addEventListener("click", () => openSong(keyOf(instId, nav[ni - 1]), true));
+    if (next && !next.disabled) next.addEventListener("click", () => openSong(keyOf(instId, nav[ni + 1]), true));
 
-    Player.bind(byId("mrAudio"), s.id, mr);
+    Player.bind(byId("mrAudio"), key, mr);
   }
 
-  function openSong(id, push) {
-    const s = songById(id);
-    if (!s) return;
-    state.currentId = id;
+  function openSong(key, push) {
+    const it = songByKey(key);
+    if (!it) return;
+    state.currentKey = it.key;
+    state.inst = it.inst;
     closeDrawer();
+    renderInstTabs();
     const home = byId("homeView"), detail = byId("detailView");
     if (home) home.hidden = true;
     if (detail) detail.hidden = false;
     const crumb = byId("detailCrumb");
-    if (crumb) crumb.textContent = `${s.genre || ""} · ${songNo(s)} / ${SONGS.length}`;
-    renderDetail(s);
-    document.title = `${s.title} · 12현 가야금 악보 — 야금야금 가야금 스튜디오`;
-    if (push) { try { history.pushState({ song: id }, "", "#song/" + encodeURIComponent(id)); } catch (e) {} }
+    const ins = instOf(it.inst);
+    if (crumb) crumb.textContent = `${ins.label} · ${it.s.genre || ""} · ${songNo(it.inst, it.s)} / ${ins.songs.length}`;
+    renderDetail(it.key);
+    document.title = `${it.s.title} · ${ins.label} 악보 — 야금야금 가야금 스튜디오`;
+    if (push) { try { history.pushState({ song: it.key }, "", hashFor(it.key)); } catch (e) {} }
     try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
   }
 
   function closeDetail(push) {
-    if (!state.currentId && byId("detailView") && byId("detailView").hidden) return;
+    if (!state.currentKey && byId("detailView") && byId("detailView").hidden) return;
     Player.unbind();
-    state.currentId = null;
+    state.currentKey = null;
     const home = byId("homeView"), detail = byId("detailView"), body = byId("detailBody"), crumb = byId("detailCrumb");
     if (detail) detail.hidden = true;
     if (home) home.hidden = false;
     if (body) body.innerHTML = "";
     if (crumb) crumb.textContent = "";
-    document.title = "야금야금 가야금 스튜디오 · 12현 가야금 악보 전문몰";
-    if (push) { try { history.pushState({}, "", "#catalog"); } catch (e) {} }
+    document.title = "야금야금 가야금 스튜디오 · 12현·25현 가야금 악보 전문몰";
+    if (push) { try { history.pushState({}, "", location.pathname + location.search + "#catalog"); } catch (e) {} }
   }
 
   // ---------- 주문 제작 · 레슨 문의서 ----------
@@ -755,7 +1058,7 @@
 
   function inqArr() {
     const r = document.querySelector('#inquiryForm input[name="arr"]:checked');
-    return r ? r.value : "단선율";
+    return r ? r.value : "12현 단선율";
   }
   function inqText() {
     const song = (byId("inqSong").value || "").trim();
@@ -782,8 +1085,8 @@
     const ta = byId("inqSong");
     if (ta) {
       if (opts.fromCart) {
-        const items = cart.map(songById).filter(Boolean);
-        if (items.length) ta.value = items.map(s => `- ${s.title} (${s.artist}) [${isDuet(s) ? "2중주" : "단선율"}]`).join("\n");
+        const items = cart.map(songByKey).filter(Boolean);
+        if (items.length) ta.value = items.map(cartLine).join("\n");
         else toast("장바구니가 비어 있어요.");
       } else if (presong) {
         ta.value = presong;
@@ -844,12 +1147,15 @@
   // ---------- 라우팅 ----------
   function routeFromHash() {
     const h = location.hash || "";
-    if (h.indexOf("#song/") === 0) {
-      let id = h.slice(6);
-      try { id = decodeURIComponent(id); } catch (e) {}
-      if (songById(id)) { if (state.currentId !== id) openSong(id, false); return; }
+    const key = keyFromHash(h);
+    if (key) {
+      const it = songByKey(key);
+      if (it) {
+        if (state.currentKey !== it.key) openSong(it.key, false);
+        return;
+      }
     }
-    if (state.currentId) closeDetail(false);
+    if (state.currentKey) closeDetail(false);
     if (h === "#catalog" || h === "#guide" || h === "#inquiry") {
       const t = byId(h.slice(1));
       if (t && t.scrollIntoView) setTimeout(() => t.scrollIntoView(), 0);
@@ -860,15 +1166,21 @@
   function init() {
     cart = loadIds(STORE.cartKey);
     wish = loadIds(STORE.wishKey);
-    renderTabs();
+    migrateLegacyWish();
+    renderInstTabs();
+    renderGenreTabs();
+    renderKeyTabs();
     renderGrid();
     renderCounts();
 
     const searchEl = byId("searchInput");
-    if (searchEl) searchEl.addEventListener("input", () => {
-      state.query = String(searchEl.value || "").trim();
-      renderGrid();
-    });
+    if (searchEl) {
+      searchEl.value = state.query[state.inst] || "";
+      searchEl.addEventListener("input", () => {
+        state.query[state.inst] = String(searchEl.value || "").trim();
+        renderGrid();
+      });
+    }
 
     // 머리글 버튼
     const cartOpen = byId("cartOpenBtn"); if (cartOpen) cartOpen.addEventListener("click", () => openDrawer("cart"));
@@ -887,7 +1199,7 @@
     const brand = byId("brandHome");
     if (brand) brand.addEventListener("click", ev => {
       ev.preventDefault();
-      if (state.currentId) closeDetail(false);
+      if (state.currentKey) closeDetail(false);
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     });
@@ -897,7 +1209,7 @@
       el.addEventListener("click", ev => {
         ev.preventDefault();
         const target = el.dataset.scroll;
-        if (state.currentId) closeDetail(false);
+        if (state.currentKey) closeDetail(false);
         if (target === "top") {
           try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
           try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -909,14 +1221,14 @@
       });
     });
 
-    // 클릭 위임 — 곡 열기 · 장바구니 · 찜 · 문의서
+    // 클릭 위임 — 곡 열기 · 장바구니 · 찜 · 문의서 · 빈 목록 초기화
     document.addEventListener("click", ev => {
       const t = ev.target;
       if (!t || !t.closest) return;
-      const songLink = t.closest("[data-song-link]");
+      const songLink = t.closest("[data-song-key]");
       if (songLink) {
         ev.preventDefault();
-        openSong(songLink.getAttribute("data-song-link"), true);
+        openSong(songLink.getAttribute("data-song-key"), true);
         return;
       }
       const openInq = t.closest("[data-open-inquiry]");
@@ -927,20 +1239,23 @@
       }
       const reset = t.closest("#resetFilter");
       if (reset) {
-        state.genre = "all"; state.query = "";
+        const instId = state.inst;
+        state.genre[instId] = "all";
+        if (instId === "25") state.key25 = "all";
+        state.query[instId] = "";
         if (searchEl) searchEl.value = "";
-        renderTabs(); renderGrid();
+        renderGenreTabs(); renderKeyTabs(); renderGrid();
         return;
       }
-      const cartBtn = t.closest("[data-cart-id]");
-      if (cartBtn) { toggleCart(cartBtn.getAttribute("data-cart-id")); return; }
-      const wishBtn = t.closest("[data-wish-id]");
-      if (wishBtn) { toggleWish(wishBtn.getAttribute("data-wish-id")); return; }
+      const cartBtn = t.closest("[data-cart-key]");
+      if (cartBtn) { toggleCart(cartBtn.getAttribute("data-cart-key")); return; }
+      const wishBtn = t.closest("[data-wish-key]");
+      if (wishBtn) { toggleWish(wishBtn.getAttribute("data-wish-key")); return; }
       const wishCart = t.closest("[data-wish-cart]");
       if (wishCart) {
-        const id = wishCart.getAttribute("data-wish-cart");
-        if (cart.indexOf(id) >= 0) { toast("이미 장바구니에 담겨 있어요."); }
-        else addToCart(id);
+        const key = wishCart.getAttribute("data-wish-cart");
+        if (cart.indexOf(key) >= 0) toast("이미 장바구니에 담겨 있어요.");
+        else addToCart(key);
         return;
       }
     });
@@ -961,9 +1276,9 @@
       toast("문의서를 초기화했어요.");
     });
     const inqFromCart = byId("inqFromCart"); if (inqFromCart) inqFromCart.addEventListener("click", () => {
-      const items = cart.map(songById).filter(Boolean);
+      const items = cart.map(songByKey).filter(Boolean);
       if (!items.length) { toast("장바구니가 비어 있어요."); return; }
-      byId("inqSong").value = items.map(s => `- ${s.title} (${s.artist}) [${isDuet(s) ? "2중주" : "단선율"}]`).join("\n");
+      byId("inqSong").value = items.map(cartLine).join("\n");
       updateInqPreview();
       toast("장바구니 곡을 불러왔어요.");
     });
@@ -984,11 +1299,17 @@
 
     window.__shop = {
       openSong, closeDetail, openDrawer, closeDrawer, openInquiry, closeInquiry,
-      getState: () => ({ genre: state.genre, query: state.query, currentId: state.currentId }),
+      getState: () => ({ inst: state.inst, genre: Object.assign({}, state.genre), key25: state.key25, query: Object.assign({}, state.query), lh25: state.lh25, currentKey: state.currentKey }),
       getCart: () => cart.slice(), getWish: () => wish.slice(),
-      visibleSongs: () => visibleSongs().map(s => s.id),
-      setGenre, Player,
-      STORE
+      visibleSongs: () => visibleSongs(state.inst).map(s => keyOf(state.inst, s)),
+      setInst, setGenre: (g) => { state.genre[state.inst] = g || "all"; renderGenreTabs(); renderGrid(); },
+      Player, STORE, INSTRUMENTS
+    };
+    window.__site = {
+      openSong: (id, push, opts) => {
+        const key = String(id).indexOf("::") >= 0 ? String(id) : (String(id).indexOf("/") > 0 ? String(id).replace("/", "::") : "12::" + id);
+        openSong(key, true, opts);
+      }
     };
   }
 
