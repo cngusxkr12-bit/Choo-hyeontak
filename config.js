@@ -28,7 +28,7 @@
     tossClientKey: "test_ck_c19Gjal45nA0KKlqePh8etCefLHW2A6SNC",
 
     // 미리보기 설정
-    previewBars: 4,       // 미결제 시 선명하게 보여 줄 마디 수
-    previewSeconds: 10    // 미리듣기 MP3 길이(초)
+    previewBars: 12,      // 미결제 시 선명하게 보여 줄 마디 수
+    previewSeconds: 20    // 미리듣기 MP3 길이(초)
   };
 })();

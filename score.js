@@ -721,7 +721,7 @@
 
   // ---------- 미리보기 잠금 모드 ----------
   // opts.maxBars 를 주면 앞 maxBars 마디만 잘라서 선명한 미리보기 SVG 를 만든다.
-  // (shop.js 가 미결제 곡에 이 옵션을 넘겨 4마디 미리보기 + 잠금 배너를 표시한다)
+  // (shop.js 가 미결제 곡에 이 옵션을 넘겨 12마디 미리보기 + 잠금 배너를 표시한다)
   function slicePreview(song, maxBars) {
     const total = (song && song.measures) ? song.measures.length : 0;
     const limit = Number(maxBars) || 0;
@@ -871,5 +871,5 @@
   // ---------- 상점(shop.js) · 오프라인 검수용 공개 ----------
   window.__renderScore = renderScore;
   window.__scoreMeta = { VBW, X0, X1, SP };
-  window.GayageumScore = { renderScore: renderScore, renderScorePreview: renderScorePreview, PREVIEW_BARS: 4, MR_INFO: MR_INFO };
+  window.GayageumScore = { renderScore: renderScore, renderScorePreview: renderScorePreview, PREVIEW_BARS: 12, MR_INFO: MR_INFO };
 })();
