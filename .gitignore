@@ -1,0 +1,11 @@
+# 비공개 자산(전체 PDF·완곡 MR)·백엔드·시크릿은 이 공개 저장소에 절대 올리지 않습니다.
+# 공개 사이트 루트에는 gayageum-scores/website/ 내용만 배포합니다.
+private-assets/
+backend/
+mobile-app/
+node_modules/
+*.secret
+.dev.vars
+.dev.vars.*
+.env
+.env.*

@@ -1,0 +1,15 @@
+야금야금 스튜디오 웹폰트 — 자체 호스팅 안내
+================================================
+
+1) MaruBuri (마루부리) — Regular / SemiBold / Bold
+   · 출처: NAVER 한글한글 아름답게 (https://hangeul.naver.com/font)
+   · 배포: https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css
+   · 라이선스: 네이버 마루부리 글꼴 라이선스 (개인·기업 상업적 사용 무료, 재배포 시 출처 표기)
+   · 파일: MaruBuri-Regular.woff2, MaruBuri-SemiBold.woff2, MaruBuri-Bold.woff2
+
+2) Pretendard (프리텐다드) — Variable
+   · 출처: https://github.com/orioncactus/pretendard (v1.3.9)
+   · 라이선스: SIL Open Font License 1.1 (OFL-1.1)
+   · 파일: PretendardVariable.woff2
+
+대체 서체: Nanum Myeongjo(나눔명조), AppleMyungjo, Batang, 시스템 산세리프.

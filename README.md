@@ -1,67 +1,92 @@
-# 야금야금 가야금 스튜디오 — 12현·25현 가야금 악보 전문몰 (웹사이트)
+# 야금야금 가야금 스튜디오 — 12현·25현 가야금 악보 전문몰 (공개 프리뷰 사이트)
 
 `website/` 폴더는 정적 호스팅(GitHub Pages, Netlify, Vercel, 개인 서버 등)에 그대로 올려서
-바로 쓸 수 있는 **곡별 판매형 독립 웹사이트**입니다. 서버 코드나 빌드 과정 없이 `index.html`만 열면 동작합니다.
+쓰는 **곡별 판매형 독립 웹사이트**입니다. 전체 악보 PDF와 완곡 MR은 이 폴더에 없고
+비공개 `gayageum-scores/private-assets/`(R2 버킷)에만 있어, 결제 후 발급되는 구매 토큰으로
+`/api/download` 를 통해서만 받을 수 있습니다.
 
 ## 폴더 구성
 
 ```
 website/
-├── index.html                              버건디 상점 홈(악기 탭 12현/25현) · 상세 · 장바구니/찜 드로어 · 문의서 · PWA 설치 안내
-├── shop.js                                 상점 동작 (악기 전환 탭, 장르/조율 필터, 검색, 장바구니·찜, MR 플레이어, 문의서, 라우팅, PWA 설치)
-├── score.js · songs.js                     12현 가야금 40곡 (Bravura SVG 렌더러 · 곡 데이터: 가요·발라드 17 / 드라마·OST 4 / 밴드·인디 9 / 찬송가·CCM 10)
-├── score25.js · songs25.js                 25현 가야금 44곡 (E♭장조 22 · A♭장조 22, 초급/중급 왼손, 플랫 3/4개 조표 렌더러)
-├── bravura.js                              Bravura SMuFL 글리프 외곽선 (25현용 fClef · accidentalFlat 포함)
-├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치(홈 화면에 추가) · 앱 셸 서비스워커 · 아이콘 3종
+├── index.html                              한지·먹색·단청주홍 상점 홈 · 상세 · 장바구니 드로어 · 결제 4단계 · 마이페이지 · 문의서 · PWA 안내
+├── config.js                               ★ PAYMENT_CONFIG — previewOnly · apiBaseUrl · mode · tossClientKey
+├── shop.js                                 상점 동작 · 결제 4단계 흐름 · 구매 토큰 · 미리보기 잠금 · MR 플레이어 · 라우팅 · PWA
+├── score.js · songs.js                     12현 가야금 40곡 (Bravura SVG 렌더러 + 미리보기 16마디 잠금 모드)
+├── score25.js · songs25.js                 25현 가야금 44곡 (E♭·A♭ 대보표 + 미리보기 16마디 잠금 모드)
+├── bravura.js                              Bravura SMuFL 글리프 외곽선
+├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치 · 앱 셸 서비스워커 · 아이콘 3종
 ├── assets/favicon.svg                      파비콘
-├── pdf/songs/  01-blueming.pdf … 40-hands-in-hands.pdf   12현 곡별 PDF 40종 (2중주 26곡 + 단선율 14곡) + manifest.json
-├── pdf/songs25/ 01-blueming.pdf … 44-happy-birthday.pdf  25현 곡별 PDF 44종 (초급+중급 왼손 수록) + manifest.json
-├── mr/         (곡별 MP3 40종)  12현 피아노 MR 40곡 완곡판
-└── mr25/       (곡별 MP3 44종)  25현 피아노 MR 44곡 완곡판
+├── assets/fonts/                           MaruBuri(제목) · Pretendard Variable(본문) 자체 호스팅 웹폰트 + LICENSE.txt
+├── mr-preview/    (40종)  12현 피아노 MR 30초 미리듣기 MP3 (앞 30초 + 끝 2초 페이드아웃)
+└── mr25-preview/  (44종)  25현 피아노 MR 30초 미리듣기 MP3
 ```
 
-- 곡별 PDF는 `gayageum-scores/build_pdf_singles.py`로 생성합니다.
-  (`unified-songs.json` → `website/pdf/songs/{nn}-{id}.pdf`, Bravura 사보 엔진 + 겹침 0건 검수)
-- 피아노 MR은 40곡 전곡에 완곡 버전(예비박 1마디 + 악보 마디 + 여운 2초, 2분 30초~4분)으로 제공됩니다. 웹사이트는 128kbps 스테레오 MP3, 미니앱은 24kbps 모노 MP3입니다.
-- 구 통합본 PDF와 MR ZIP 묶음 파일, `v2-a.js` 레이어는 곡별 판매 개편으로 정리했습니다.
+> ⚠️ 전체 PDF 84종(`pdf/songs/*.pdf` · `pdf/songs25/*.pdf`)과 완곡 MR 84곡(`mr/*.mp3` · `mr25/*.mp3`)은
+> `gayageum-scores/private-assets/` 로 옮겼습니다. 공개 호스팅에는 **이 `website/` 폴더만** 올리세요.
+> 백엔드·배포 절차는 `gayageum-scores/backend/README_DEPLOY.md` 를 보세요.
+
+## 디자인 토큰 (한지 · 먹색 · 단청 주홍)
+
+- 배경 `#F7F3EA` + 은은한 SVG 노이즈 한지 텍스처, 본문 먹색 `#1E1B18`, 보조 `#5C564E`.
+- 포인트 컬러는 `--accent: #B83B2A` 하나만 사용합니다. 쪽빛 등으로 바꾸려면 `index.html` 의 `--accent`(및 파생 `--accent-deep`·`--accent-soft`·`--accent-line`)만 교체하세요.
+- 제목 MaruBuri, 본문 Pretendard Variable (`assets/fonts/` 자체 호스팅).
+- 가야금 12현을 모티프로 한 가는 세로선 12줄이 히어로·푸터의 배경 장식입니다.
 
 ## 주요 기능
 
-- **악기 전환 탭**: 상점 최상단 `12현 가야금 (40)` / `25현 가야금 (44)` 탭. 향후 해금·대금·피리는 `shop.js`의 `INSTRUMENTS`에 항목을 추가하면 같은 구조로 붙습니다.
-- **곡별 판매 상품 카드**: 각 곡이 개별 상품(타이포그래피 표지 + 가격 + 장바구니/찜 버튼)으로 보이고,
-  상세 화면에서 **그 곡의 PDF와 MR MP3만** 내려받거나 재생합니다.
-- **장르별 탭 + 검색**: 12현은 가요·발라드 / 드라마·OST / 밴드·인디 / 찬송가·CCM, 25현은 여기에 뉴에이지·클래식 / 동요·캐롤이 더해집니다.
-  25현은 **조율 탭(전체 / E♭ · ♭3 / A♭ · ♭4)** 이 함께 연동되고, 검색은 곡명·아티스트·장르·조율·편성을 지원합니다.
-- **25현 상세**: 초급 (왼손 1~2음) / 중급 (왼손 화음·분산) 전환, E♭·A♭ 조표 대보표(`score25.js`), MR 플레이어, 개별 PDF 다운로드.
-- **PWA 앱 설치**: `manifest.webmanifest` + 서비스워커(`sw.js`, 앱 셸 네트워크 우선 캐시) + 히어로/푸터 설치 버튼(iOS Safari는 공유 → 홈 화면에 추가 안내).
-- **장바구니 · 찜하기**: `localStorage`에 저장(`gayageum_shop_cart_v1`, `gayageum_shop_wish_v1`).
-  우측 드로어에서 담은 곡 목록과 **예상 합계**를 확인하고, 빼기·찜 탭 전환·문의서로 담기가 됩니다.
-- **MR 연습 플레이어**: 재생/일시정지, 탐색 바, 배속(0.5x·0.75x·1.0x·1.25x·1.5x),
-  **A-B 구간 반복**(A 지점·B 지점 지정, 반복 해제, 구간 표시).
-- **오선보 미리보기**: 2중주 전체 / 가야금 1 / 가야금 2 전환, 크게 보기(가로 스크롤), 연주 완료 체크(`localStorage`).
-- **주문 제작 · 레슨 문의서**: 곡 신청·편성·용도·연락처·요청 사항을 쓰면 미리보기가 만들어지고
-  **클립보드로 복사**할 수 있습니다. 장바구니 곡을 불러올 수도 있습니다.
+- **악기 전환 탭**: `12현 가야금 (40)` / `25현 가야금 (44)`. 곡 카드·상세에 **NEW 뱃지 + 업로드 날짜**(`date` 필드, 악기별 가장 최근 날짜 곡) 표시.
+- **곡별 판매 + 미리보기 잠금** (`config.js → PAYMENT_CONFIG.previewOnly: true`):
+  - 미결제 곡은 오선보 **앞 16마디**만 선명하게 보여주고 그 아래 블러 + 잠금 배너
+    (“결제 후 전체 악보·PDF·완곡 MR이 열립니다”).
+  - MR은 **30초 미리듣기**(`mr-preview/` · `mr25-preview/`)만 재생. PDF 다운로드 버튼은 잠금 상태.
+  - 결제 완료(구매 토큰 보유) 곡은 전체 악보 · PDF 다운로드 · 완곡 MR 스트리밍/다운로드가 열립니다.
+- **장바구니 → 결제 4단계**: `① 장바구니(드로어) → ② 주문 정보(이름·이메일·결제 수단 카드/카카오페이/네이버페이/토스페이·약관) → ③ 결제(테스트 모달 또는 토스 결제창) → ④ 완료(바로 다운로드 + 이메일 링크 발송 안내)`.
+  주문 정보에서 `POST /api/orders`(서버 카탈로그로 금액 검증) → 토스페이먼츠 결제창(`mode:"live"`) 또는 테스트 결제창(`mode:"test"`, 실제 청구 없음)
+  → `POST /api/payments/confirm` → 구매 토큰을 `localStorage`(`gayageum_purchases_v1`)에 저장하고 즉시 잠금 해제합니다.
+- **마이페이지**: 머리글 `마이페이지` 버튼 → **구매 내역 · 다시 다운로드 · 찜한 곡** 3개 탭. 구매한 곡의 PDF·MR 다시 받기, 구매 토큰 또는 주문번호+이메일로 다른 기기에서 복구.
+- **장르별 탭 + 검색 · 25현 조율/초급·중급 전환 · 12현 2중주 파트 전환**
+- **MR 연습 플레이어**: 재생/일시정지, 탐색 바, 배속(0.5~1.5x), A-B 구간 반복.
+- **PWA 앱 설치**: `manifest.webmanifest` + 서비스워커(`sw.js`) + 설치 버튼.
+- **주문 제작 · 레슨 문의서**: 문의 유형(맞춤 편곡 의뢰 / 레슨 문의)을 고르고 클립보드 복사용 문의서를 만듭니다.
+- **디지털 상품 안내**: 배송 없음 · 구매 즉시 다운로드 문구를 히어로·안내 밴드·결제창·완료 화면에 표시.
+- **저작권 안내**: 곡 상세 화면 맨 아래 작은 문구로 표시.
 
-## 가격·판매 설정
+## 가격·결제 설정
 
-- 정식 판매 전 **예정가**는 `shop.js` 맨 위 `STORE.price`에서 바꿉니다. (기본: 2중주 5,000원 / 단선율 3,000원 / 25현 독주 5,000원)
-- **회원가입과 실제 결제는 아직 연동되지 않았습니다.** 장바구니의 ‘결제 진행’은 미연동 안내만 표시하며,
-  문의서는 클립보드 복사 후 운영자에게 직접 전달하는 방식입니다.
-- 나중에 외부 결제(스마트스토어·아임웹·토스페이먼츠 등)를 붙이려면 결제 버튼 동작(`drawerPay`)과
-  곡별 구매 링크를 `shop.js`에서 연결하면 됩니다.
+| 설정 | 위치 | 기본값 |
+|---|---|---|
+| 미리보기 잠금 ON/OFF | `config.js` `previewOnly` | `true` |
+| 백엔드 API 주소 | `config.js` `apiBaseUrl` | `https://yageum-studio-api.yageum-studio.workers.dev` (비우면 같은 출처) |
+| 결제 모드 | `config.js` `mode` | `"test"` (모의 승인 · 실제 청구 없음) |
+| 토스 클라이언트 키 | `config.js` `tossClientKey` | `test_ck_…` (테스트 키 · `mode:"live"` 전환 시 사용) |
+| 미리보기 마디 수 / 미리듣기 초 | `config.js` `previewBars` / `previewSeconds` | `16` / `30` |
+| 곡별 가격(표시용) | `shop.js` `STORE.price` | 2중주 5,000 / 단선율 3,000 / 25현 5,000 |
+| 실제 결제 금액 (기준) | `backend/catalog.json` | 위와 동일 — 서버가 이 값만 신뢰 |
+
+로컬에서 전체 흐름을 돌려보려면:
+
+```bash
+python3 gayageum-scores/backend/local_server.py --port 8787
+# → http://127.0.0.1:8787 (website/ 정적 서빙 + /api/* + private-assets 스트리밍)
+```
+
+실서비스(토스페이먼츠 라이브 키 · Cloudflare Workers + R2) 전환은 `backend/README_DEPLOY.md` 참고.
 
 ## 내용을 바꿀 때
 
-- **곡 추가·교체**: 12현은 `songs.js` + `mr/` + `pdf/songs/` + `score.js`의 `MR_INFO`, 25현은 `songs25.js` + `mr25/` + `pdf/songs25/` + `score25.js`의 `MR_INFO`를 맞춰 주세요.
-- **25현 PDF 다시 만들기**: `python3 work/pdf25/build_all.py` (Bravura 조판 SVG를 Chromium으로 A4 인쇄, 초급+중급 수록, 곡별 PDF + manifest.json)
-- **PDF 다시 만들기**: `python3 gayageum-scores/build_pdf_singles.py` (겹침 검수 결과가 `CLEAN`인지 확인)
+- **곡 추가·교체**: `songs.js` / `songs25.js` 와 `score.js` / `score25.js` 의 `MR_INFO`,
+  `private-assets/pdf/...` · `private-assets/mr/...`, `website/mr-preview/` · `mr25-preview/` 를 맞춘 뒤
+  `python3 gayageum-scores/backend/build_catalog.py` 로 `catalog.json` 을 다시 만드세요.
+- **미리보기 MP3**: 완곡 MR 앞 30초 + 끝 2초 페이드아웃(`ffmpeg … -t 30 -af "afade=t=out:st=28:d=2"`).
+- **PDF 다시 만들기**: `python3 gayageum-scores/build_pdf_singles.py` (12현) · `python3 work/pdf25/build_all.py` (25현)
 
 ## 배포 방법 (정적 호스팅)
 
-1. **GitHub Pages**: 이 폴더의 내용을 저장소 루트에 올린 뒤 `Settings → Pages → Deploy from a branch(main / root)`.
-2. **Netlify**: [app.netlify.com/drop](https://app.netlify.com/drop)에 폴더를 끌어다 놓으면 바로 주소가 생깁니다.
-3. **Vercel**: 프로젝트를 Import하고 Framework Preset을 `Other`, Output Directory를 `.`(루트)로 두면 됩니다.
-4. **개인 서버 · 카페24 · 가비아**: 이 폴더의 내용을 압축해 웹 문서 루트(예: `public_html`)에 업로드합니다.
+1. **GitHub Pages**: `website/` 폴더 내용을 저장소에 올리고 `Settings → Pages → Deploy from a branch(main / root)`.
+2. **Netlify**: [app.netlify.com/drop](https://app.netlify.com/drop)에 `website/` 폴더를 끌어다 놓기.
+3. **Vercel**: Output Directory를 `website` 로 설정.
+4. `config.js` 의 `apiBaseUrl` 을 배포한 Workers 주소로, `tossClientKey`·`mode` 를 실제 값으로 바꿔 주세요.
 
 ## 저작권 참고
 

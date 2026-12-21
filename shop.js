@@ -24,6 +24,17 @@
     donePrefix: "gayageum_site_done_v1:",
     rates: [0.5, 0.75, 1, 1.25, 1.5]
   };
+  // 결제 수단 (카드 · 카카오페이 · 네이버페이 · 토스페이) — 선택 UI용
+  const PAY_METHODS = {
+    card: { label: "카드", mock: "카드 테스트 결제" },
+    kakao: { label: "카카오페이", mock: "카카오페이 테스트 결제" },
+    naver: { label: "네이버페이", mock: "네이버페이 테스트 결제" },
+    toss: { label: "토스페이", mock: "토스페이 테스트 결제" }
+  };
+  function currentPayMethod() {
+    const r = document.querySelector('#checkoutBackdrop input[name="payMethod"]:checked');
+    return (r && PAY_METHODS[r.value]) ? r.value : "card";
+  }
 
   // 악기별 카탈로그 — 나중에 해금·대금·피리를 붙일 때 이 블록에 한 항목씩 추가하면 된다.
   const INSTRUMENTS = {
@@ -76,6 +87,20 @@
     return pad2(instId === "25" ? (s.no || songIndexIn(instId, s) + 1) : songIndexIn(instId, s) + 1);
   }
   function isDuet12(s) { return !!(s && ((s.measures2 && s.measures2.length) || s.measures2_notes)); }
+  // 날짜 표기 (2026-12-21 → 2026.12.21) · 악기별 가장 최근 날짜 곡에 NEW 뱃지
+  function fmtDate(d) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ""));
+    return m ? m[1] + "." + m[2] + "." + m[3] : "";
+  }
+  const latestDateCache = {};
+  function latestDateOf(instId) {
+    if (latestDateCache[instId] !== undefined) return latestDateCache[instId];
+    let max = "";
+    instOf(instId).songs.forEach(s => { if (s.date && s.date > max) max = s.date; });
+    latestDateCache[instId] = max;
+    return max;
+  }
+  function isNewSong(instId, s) { return !!s.date && s.date === latestDateOf(instId); }
   function kindLabel(instId, s) { return instId === "25" ? "25현 독주" : (isDuet12(s) ? "2중주" : "단선율"); }
   function keyInfo25(s) {
     return (s && s.keySig === "Eb")
@@ -144,6 +169,129 @@
     } catch (e) {}
   }
 
+  // ---------- 결제 · 미리보기 잠금 (PG 연동 · 구매 토큰) ----------
+  // 설정은 config.js 의 window.PAYMENT_CONFIG 를 읽는다.
+  const PAY_CFG = Object.assign({
+    previewOnly: false,      // true: 미결제 곡 잠금 (앞 16마디 · 30초 미리듣기)
+    apiBaseUrl: "",          // 비우면 같은 출처
+    mode: "test",            // "test" 모의 결제 | "live" 토스페이먼츠
+    tossClientKey: "",
+    previewBars: 16,
+    previewSeconds: 30
+  }, window.PAYMENT_CONFIG || {});
+  const PAY_KEYS = { purchases: "gayageum_purchases_v1" };
+  let purchases = [];       // [{ token, orderId, orderName, amount, songs:[keys], purchasedAt, expiresAt }]
+  let ownedSet = {};        // 잠금 해제된 곡 키 집합
+  let payBusy = false;
+  let pendingOrder = null;  // /api/orders 응답 (orderId, orderName, amount)
+  let pendingBuyer = null;  // live 결제창 customerName/Email 용
+
+  function apiUrl(path) {
+    const base = String(PAY_CFG.apiBaseUrl || "").replace(/\/+$/, "");
+    return base + path;
+  }
+  function previewLockEnabled() { return !!PAY_CFG.previewOnly; }
+  function loadPurchases() {
+    try {
+      const raw = localStorage.getItem(PAY_KEYS.purchases);
+      const arr = raw ? JSON.parse(raw) : [];
+      purchases = Array.isArray(arr) ? arr.filter(p => p && typeof p.token === "string") : [];
+    } catch (e) { purchases = []; }
+    rebuildOwned();
+  }
+  function savePurchases() {
+    try { localStorage.setItem(PAY_KEYS.purchases, JSON.stringify(purchases)); } catch (e) {}
+    rebuildOwned();
+  }
+  function rebuildOwned() {
+    ownedSet = {};
+    const now = Math.floor(Date.now() / 1000);
+    purchases.forEach(p => {
+      if (p.expiresAt && Number(p.expiresAt) <= now) return;
+      (p.songs || []).forEach(k => { ownedSet[k] = true; });
+    });
+    const pc = byId("purchasesCount");
+    if (pc) { pc.textContent = String(purchases.length); pc.classList.toggle("has", purchases.length > 0); }
+  }
+  function isOwnedKey(key) { return !previewLockEnabled() || !!ownedSet[key]; }
+  function purchaseForSong(key) {
+    const now = Math.floor(Date.now() / 1000);
+    for (let i = purchases.length - 1; i >= 0; i--) {
+      const p = purchases[i];
+      if (p.expiresAt && Number(p.expiresAt) <= now) continue;
+      if ((p.songs || []).indexOf(key) >= 0) return p;
+    }
+    return null;
+  }
+  function previewMrHref(instId, s) {
+    const mr = mrOf(instId, s);
+    if (!mr) return null;
+    const fname = String(mr.href).split("/").pop();
+    return (instId === "25" ? "mr25-preview/" : "mr-preview/") + fname;
+  }
+  function downloadHrefFor(p, key, type, stream) {
+    if (!p || !p.token) return "";
+    return apiUrl("/api/download?token=" + encodeURIComponent(p.token) + "&song=" + encodeURIComponent(key) +
+      "&type=" + encodeURIComponent(type) + (stream ? "&stream=1" : ""));
+  }
+  function downloadHref(key, type, stream) {
+    return downloadHrefFor(purchaseForSong(key), key, type, stream);
+  }
+  function apiFetch(path, opts) {
+    const o = Object.assign({ headers: { "Content-Type": "application/json" } }, opts || {});
+    return fetch(apiUrl(path), o).then(res => res.json().catch(() => null).then(data => {
+      if (!res.ok) {
+        const err = new Error((data && (data.message || data.error)) || ("HTTP " + res.status));
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data;
+    }));
+  }
+  function upsertPurchase(rec) {
+    if (!rec || !rec.token) return;
+    const entry = {
+      token: rec.token,
+      orderId: rec.orderId || "",
+      orderName: rec.orderName || "",
+      amount: rec.amount || 0,
+      songs: Array.isArray(rec.songs) ? rec.songs.slice() : (Array.isArray(rec.items) ? rec.items.slice() : []),
+      purchasedAt: rec.purchasedAt || new Date().toISOString(),
+      expiresAt: rec.expiresAt || null
+    };
+    const i = purchases.findIndex(p => p.token === entry.token || (entry.orderId && p.orderId === entry.orderId));
+    if (i >= 0) purchases[i] = Object.assign({}, purchases[i], entry);
+    else purchases.push(entry);
+    savePurchases();
+  }
+  // 앱을 열 때 저장된 구매 토큰을 서버에서 다시 검증한다. (만료·위조 토큰은 제거)
+  function verifyAllPurchases() {
+    const list = purchases.slice();
+    if (!list.length || !previewLockEnabled()) return Promise.resolve();
+    return Promise.all(list.map(p => apiFetch("/api/orders/verify?token=" + encodeURIComponent(p.token))
+      .then(res => {
+        if (!res || !res.valid) return null;
+        const idx = purchases.findIndex(x => x.token === p.token);
+        if (idx >= 0) {
+          const songs = Array.isArray(res.items) ? res.items.slice()
+            : (Array.isArray(res.songs) ? res.songs.map(s => s && s.key ? s.key : s).filter(Boolean) : purchases[idx].songs);
+          purchases[idx] = Object.assign({}, purchases[idx], {
+            songs: songs,
+            orderName: res.orderName || purchases[idx].orderName,
+            amount: res.amount != null ? res.amount : purchases[idx].amount,
+            expiresAt: res.expiresAt || purchases[idx].expiresAt,
+            verifiedAt: new Date().toISOString()
+          });
+        }
+        return null;
+      })
+      .catch(err => {
+        if (err && err.status === 403) purchases = purchases.filter(x => x.token !== p.token);
+        return null;
+      }))).then(() => savePurchases());
+  }
+
   // ---------- 상태 ----------
   const state = {
     inst: "12",
@@ -153,10 +301,13 @@
     lh25: "easy",
     currentKey: null,
     drawerTab: "cart",
+    mpTab: "purchases",
+    payMethod: "card",
     rate: 1
   };
   let cart = [];
   let wish = [];
+  loadPurchases();
   try {
     const m = sessionStorage.getItem("ga_web_25_lh_mode");
     if (m === "easy" || m === "mid") state.lh25 = m;
@@ -327,45 +478,50 @@
     });
   }
 
-  // ---------- 타이포 표지 ----------
+  // ---------- 타이포 표지 (한지 카드) ----------
   function coverInner(instId, s) {
     const no = songNo(instId, s);
     const badge = instId === "25" ? "25현 독주" : (isDuet12(s) ? "2중주" : "단선율");
+    const isDuet = instId === "12" && isDuet12(s);
     const footMeta = instId === "25" ? (keyInfo25(s).short + " · 초급/중급") : ((s.meter || "") + " · " + (s.tempo || ""));
+    const isNew = isNewSong(instId, s);
     return `
-      <span class="cover-top"><span class="cover-genre">${esc(s.genre || instOf(instId).label)}</span><span class="cover-no">No.${no}</span></span>
-      <span class="cover-mid"><span class="cover-title">${esc(s.title)}</span><span class="cover-artist">${esc(s.artist)}</span></span>
-      <span class="cover-foot"><span class="arr-badge${(instId === "12" && !isDuet12(s)) ? " single" : ""}">${esc(badge)}</span><span class="cover-meta">${esc(footMeta)}</span></span>`;
+      <span class="gc-top"><span class="gc-genre">${esc(s.genre || instOf(instId).label)}</span><span class="gc-top-r">${isNew ? '<span class="new-badge">NEW</span>' : ""}<span class="gc-no">No.${no}</span></span></span>
+      <span class="gc-mid"><span class="gc-title">${esc(s.title)}</span><span class="gc-artist">${esc(s.artist)}</span></span>
+      <span class="gc-foot"><span class="arr-badge${isDuet ? " duet" : ""}">${esc(badge)}</span><span class="gc-meta">${esc(footMeta)}</span></span>`;
   }
 
   function cardHtml(instId, s) {
     const key = keyOf(instId, s);
     const inCart = cart.indexOf(key) >= 0;
     const inWish = wish.indexOf(key) >= 0;
-    const no = songNo(instId, s);
     const shortTitle = String(s.title).split(" (")[0];
     const shortArtist = String(s.artist || "").split(" (")[0];
-    let gpMeta, metaHtml;
+    const isNew = isNewSong(instId, s);
+    const dateTxt = fmtDate(s.date);
+    let metaTxt;
     if (instId === "25") {
       const k = keyInfo25(s);
-      gpMeta = k.short + " · " + (s.difficulty || "");
-      metaHtml = `<span class="kb ${k.cls}">${esc(k.short)}</span> ${esc(s.difficulty || "")}`;
+      metaTxt = k.short + " · " + (s.difficulty || "");
     } else {
-      const duet = isDuet12(s);
-      gpMeta = (duet ? "2중주" : "단선율") + " · " + (s.meter || "");
-      metaHtml = esc((duet ? "2중주" : "단선율") + " · " + (s.meter || ""));
+      metaTxt = (isDuet12(s) ? "2중주" : "단선율") + " · " + (s.meter || "");
     }
     return `
-      <article class="genreCard" data-key="${esc(key)}">
-        <button class="genreHeart${inWish ? " on" : ""}" type="button" data-wish-key="${esc(key)}" aria-pressed="${inWish ? "true" : "false"}" aria-label="${esc(shortTitle)} ${inWish ? "찜 해제" : "찜하기"}">${inWish ? "♥" : "♡"}</button>
+      <article class="genreCard" data-key="${esc(key)}" data-date="${esc(s.date || "")}">
         <a class="gc-link" href="${hashFor(key)}" data-song-key="${esc(key)}" aria-label="${esc(shortTitle)} 상세 보기">
-          <div class="genreCover"><div class="genrePaper"><small>YAGEUM YAGEUM · ${no}</small><strong>${esc(shortTitle)}</strong><span>${esc(shortArtist)}</span><span class="gp-meta">${esc(gpMeta)}</span></div></div>
-          <h3>${esc(shortTitle)}</h3>
-          <div class="genreMeta">${esc(shortArtist)} · ${metaHtml}</div>
+          <div class="genreCover">${coverInner(instId, s)}</div>
         </a>
-        <div class="genreFoot">
-          <span class="genrePrice">${fmtWon(priceOf(instId, s))}</span>
-          <button class="genreAdd${inCart ? " in" : ""}" type="button" data-cart-key="${esc(key)}" aria-pressed="${inCart ? "true" : "false"}" aria-label="${esc(shortTitle)} ${inCart ? "장바구니에서 빼기" : "장바구니 담기"}">${inCart ? "담김 ✓" : "장바구니 담기"}</button>
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title"><a href="${hashFor(key)}" data-song-key="${esc(key)}">${esc(shortTitle)}</a></h3>
+            <button class="genreHeart${inWish ? " on" : ""}" type="button" data-wish-key="${esc(key)}" aria-pressed="${inWish ? "true" : "false"}" aria-label="${esc(shortTitle)} ${inWish ? "찜 해제" : "찜하기"}">${inWish ? "♥" : "♡"}</button>
+          </div>
+          <p class="card-sub">${esc(shortArtist)} · ${esc(metaTxt)}</p>
+          ${dateTxt ? `<p class="card-date${isNew ? " is-new" : ""}">${esc(dateTxt)} 등록</p>` : ""}
+          <div class="card-foot">
+            <span class="card-price">${fmtWon(priceOf(instId, s))}</span>
+            <button class="genreAdd${inCart ? " in" : ""}" type="button" data-cart-key="${esc(key)}" aria-pressed="${inCart ? "true" : "false"}" aria-label="${esc(shortTitle)} ${inCart ? "장바구니에서 빼기" : "장바구니 담기"}">${inCart ? "담김 ✓" : "장바구니 담기"}</button>
+          </div>
         </div>
       </article>`;
   }
@@ -417,6 +573,21 @@
     syncDetailButtons();
     const drawer = byId("shopDrawer");
     if (drawer && !drawer.hidden) renderDrawer();
+    const mp = byId("purchasesBackdrop");
+    if (mp && !mp.hidden) renderPurchasesModal();
+  }
+
+  // 결제 4단계 표시 (장바구니 → 주문 정보 → 결제 → 완료)
+  function paintSteps(rootId, current) {
+    const root = byId(rootId);
+    if (!root) return;
+    $all("li", root).forEach(li => {
+      const n = Number(li.dataset.step || 0);
+      li.classList.toggle("on", n === current);
+      li.classList.toggle("done", n < current);
+      if (n === current) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
   }
 
   // ---------- 예전 버건디 목록의 찜(genreSaved)을 새 찜 목록으로 합친다 ----------
@@ -451,6 +622,7 @@
     const tabCart = byId("tabCart"), tabWish = byId("tabWish");
     if (!body || !foot) return;
     const onCart = state.drawerTab !== "wish";
+    paintSteps("drawerSteps", 1);
     if (tabCart) { tabCart.classList.toggle("on", onCart); tabCart.setAttribute("aria-selected", onCart ? "true" : "false"); }
     if (tabWish) { tabWish.classList.toggle("on", !onCart); tabWish.setAttribute("aria-selected", !onCart ? "true" : "false"); }
     renderCounts();
@@ -483,14 +655,21 @@
       foot.hidden = false;
       foot.innerHTML = `
         <div class="sum-row"><span>예상 합계 <small style="font-weight:500;color:var(--muted);font-size:11px">(${items.length}곡)</small></span><b>${fmtWon(total)}</b></div>
-        <p class="sum-note">정식 판매 전 예정가 · 곡별 1개씩 · 회원가입과 실제 결제는 아직 연동되지 않았어요.</p>
+        <p class="sum-note">${previewLockEnabled()
+          ? (PAY_CFG.mode === "live"
+            ? "결제 후 전체 악보·PDF·완곡 MR이 바로 열려요 · 토스페이먼츠 결제창"
+            : "결제 후 전체 악보·PDF·완곡 MR이 바로 열려요 · 테스트 결제 모드(실제 청구 없음)")
+          : "정식 판매 전 예정가 · 곡별 1개씩 · 회원가입과 실제 결제는 아직 연동되지 않았어요."}</p>
         <div class="foot-actions">
           <button class="btn" type="button" id="drawerInquiry">문의서로 담기</button>
-          <button class="btn btn-dark" type="button" id="drawerPay">결제 진행</button>
+          <button class="btn btn-accent" type="button" id="drawerPay">결제 진행 →</button>
         </div>
-        <div class="pay-notice" id="payNotice" hidden>회원가입과 실제 결제는 아직 연동되지 않았어요. 지금은 담긴 곡 목록을 ‘문의서로 담기’로 주문·레슨 문의에 그대로 쓸 수 있어요.</div>`;
+        <div class="pay-notice" id="payNotice" hidden>${previewLockEnabled()
+          ? "미결제 곡은 앞 " + Number(PAY_CFG.previewBars || 16) + "마디 미리보기와 " + Number(PAY_CFG.previewSeconds || 30) + "초 미리듣기만 열려요. 결제를 마치면 전체 악보·PDF·완곡 MR이 즉시 잠금 해제됩니다."
+          : "회원가입과 실제 결제는 아직 연동되지 않았어요. 지금은 담긴 곡 목록을 ‘문의서로 담기’로 주문·레슨 문의에 그대로 쓸 수 있어요."}</div>`;
       const pay = byId("drawerPay"), inq = byId("drawerInquiry"), notice = byId("payNotice");
       if (pay) pay.addEventListener("click", () => {
+        if (previewLockEnabled()) { openCheckout(); return; }
         if (notice) notice.hidden = false;
         toast("회원가입과 실제 결제는 아직 연동되지 않았어요.");
       });
@@ -765,9 +944,11 @@
     }
   }
 
-  function playerHtml(instId, s) {
+  function playerHtml(instId, s, key) {
     const mr = mrOf(instId, s);
     const k = instId === "25" ? keyInfo25(s) : null;
+    const locked = previewLockEnabled() && !isOwnedKey(key);
+    const prevSec = Number(PAY_CFG.previewSeconds || 30);
     if (!mr) {
       return `
       <section class="player-card mr-empty" aria-label="피아노 MR 반주 안내">
@@ -781,15 +962,21 @@
         </div>
       </section>`;
     }
-    const href = encodeURI(mr.href);
+    const fullHref = encodeURI(mr.href);
+    const streamHref = previewLockEnabled() ? downloadHref(key, "mr", true) : fullHref;
+    const dlHref = previewLockEnabled() ? downloadHref(key, "mr") : fullHref;
+    const href = locked ? encodeURI(previewMrHref(instId, s)) : streamHref;
+    const shownDur = locked ? prevSec : mr.dur;
     const speedBtns = STORE.rates.map(r =>
       `<button class="speed-btn${Math.abs(r - state.rate) < 0.001 ? " on" : ""}" type="button" data-speed="${r}" aria-pressed="${Math.abs(r - state.rate) < 0.001 ? "true" : "false"}">${r}x</button>`
     ).join("");
     return `
-      <section class="player-card" id="playerCard" aria-label="피아노 MR 반주 플레이어">
+      <section class="player-card${locked ? " is-locked" : ""}" id="playerCard" data-mr-locked="${locked ? "1" : "0"}" aria-label="피아노 MR 반주 플레이어">
         <div class="player-head">
-          <h2 class="player-title">피아노 MR 반주 <span>연습 플레이어</span></h2>
-          <span class="player-meta">♩=${mr.bpm} · ${mr.bars}마디 · ${fmtTime(mr.dur)} · MP3</span>
+          <h2 class="player-title">피아노 MR 반주 <span>${locked ? "미리듣기" : "연습 플레이어"}${locked ? `<em class="preview-badge">${prevSec}초 미리듣기</em>` : ""}</span></h2>
+          <span class="player-meta">${locked
+            ? `♩=${mr.bpm} · ${mr.bars}마디 · 미리듣기 ${prevSec}초 · MP3`
+            : `♩=${mr.bpm} · ${mr.bars}마디 · ${fmtTime(mr.dur)} · MP3`}</span>
         </div>
         <div class="player-main">
           <button class="play-btn" id="mrPlay" type="button" aria-label="재생" aria-pressed="false">
@@ -797,10 +984,10 @@
             <svg class="ico-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.6" y="3.6" width="3.8" height="12.8" rx="1" fill="currentColor"/><rect x="11.6" y="3.6" width="3.8" height="12.8" rx="1" fill="currentColor"/></svg>
           </button>
           <div class="player-track">
-            <div class="player-times"><span id="mrCur">0:00</span><span id="mrDur">${fmtTime(mr.dur)}</span></div>
+            <div class="player-times"><span id="mrCur">0:00</span><span id="mrDur">${fmtTime(shownDur)}</span></div>
             <div class="ab-track">
               <div class="ab-range" id="abRange" hidden><span id="abRangeBar"></span></div>
-              <input class="seek" id="mrSeek" type="range" min="0" max="${mr.dur}" step="0.1" value="0" aria-label="재생 위치">
+              <input class="seek" id="mrSeek" type="range" min="0" max="${shownDur}" step="0.1" value="0" aria-label="재생 위치">
             </div>
           </div>
         </div>
@@ -817,10 +1004,14 @@
         </div>
         <p class="ab-status" id="abStatus">A 지점은 반복 시작, B 지점은 반복 끝이에요.</p>
         <div class="player-foot">
-          <p class="player-note">첫 1마디는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.${instId === "25" ? " (24kbps 모노 MP3)" : ""}</p>
-          <div class="player-links"><a class="text-link" href="${href}" download="${esc(mrDownloadName(instId, s))}">이 곡 MP3 내려받기</a></div>
+          <p class="player-note">${locked
+            ? `🔒 미리듣기 ${prevSec}초만 재생됩니다. <b>결제 후 완곡 MR(${fmtTime(mr.dur)})이 잠금 해제</b>돼요. 첫 1마디는 우드블록 예비박이에요.`
+            : `첫 1마디는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.`}</p>
+          <div class="player-links">${locked
+            ? `<button class="text-link" type="button" data-need-pay="${esc(key)}">🔒 완곡 MR 내려받기 (결제 후)</button>`
+            : `<a class="text-link" href="${esc(dlHref)}" download="${esc(mrDownloadName(instId, s))}">이 곡 MP3 내려받기</a>`}</div>
         </div>
-        <audio class="mr-audio" id="mrAudio" preload="metadata" src="${href}"></audio>
+        <audio class="mr-audio" id="mrAudio" preload="metadata" src="${esc(href)}" data-preview="${locked ? "1" : "0"}"></audio>
       </section>`;
   }
 
@@ -831,9 +1022,17 @@
     single: '<span><b>위 숫자</b> 현 번호 1~12</span><span><b>아래 가사</b> 노랫말</span>'
   };
   const LEGEND25 = {
-    easy: '<span><b>위 단</b> 오른손 · 주선율+가사</span><span><b>아래 단</b> 왼손 · 초급 (베이스·5도 1~2음)</span><span><b>숫자</b> 현 번호 1~25</span>',
-    mid: '<span><b>위 단</b> 오른손 · 주선율+가사</span><span><b>아래 단</b> 왼손 · 중급 (4분음표 분산화음)</span><span><b>숫자</b> 현 번호 1~25</span>'
+    easy: '<span><b>위 단</b> 오른손 · 주선율+가사</span><span><b>아래 단</b> 왼손 · 초급 (베이스·5도 1~2음)</span>',
+    mid: '<span><b>위 단</b> 오른손 · 주선율+가사</span><span><b>아래 단</b> 왼손 · 중급 (4분음표 분산화음)</span>'
   };
+
+  // 12현 score.js · 25현 score25.js 공통 렌더 호출 (maxBars 를 주면 앞 maxBars 마디 미리보기)
+  function renderScoreMarkup(instId, s, mode, maxBars) {
+    const opts = maxBars ? { maxBars: maxBars } : undefined;
+    if (instId === "25") return RENDER25 ? RENDER25(s, mode || state.lh25, opts) : "";
+    const m = mode || (isDuet12(s) ? "duet" : "single");
+    return RENDER12 ? RENDER12(s, m, opts) : "";
+  }
 
   function renderDetail(key) {
     const body = byId("detailBody");
@@ -847,10 +1046,20 @@
     const inCart = cart.indexOf(key) >= 0;
     const inWish = wish.indexOf(key) >= 0;
     const done = isDone(key);
-    const pdfHrefVal = encodeURI(pdfHref(instId, s));
+    const owned = isOwnedKey(key);
+    const locked = !owned;                 // previewOnly=false 면 항상 false
+    const prevBars = Number(PAY_CFG.previewBars || 16);
+    const prevSec = Number(PAY_CFG.previewSeconds || 30);
+    const maxBars = locked ? prevBars : 0;
+    const pdfHrefVal = previewLockEnabled() && !locked
+      ? downloadHref(key, "pdf")
+      : encodeURI(pdfHref(instId, s));
+    const pdfOpenVal = previewLockEnabled() && !locked ? pdfHrefVal + "&inline=1" : pdfHrefVal;
     const no = songNo(instId, s);
     const nav = navFor(instId, s);
     const ni = nav.indexOf(s);
+    const isNew = isNewSong(instId, s);
+    const dateTxt = fmtDate(s.date);
 
     let partsHtml = "";
     if (instId === "12" && duet) {
@@ -873,26 +1082,24 @@
     if (instId === "25") legendHtml = LEGEND25[state.lh25] || LEGEND25.easy;
     else legendHtml = duet ? LEGEND12.duet : LEGEND12.single;
 
-    let scoreSvg = "";
-    if (instId === "25") {
-      scoreSvg = RENDER25 ? RENDER25(s, state.lh25) : "";
-    } else {
-      scoreSvg = RENDER12 ? RENDER12(s, duet ? "duet" : "single") : "";
-    }
+    const scoreSvg = renderScoreMarkup(instId, s, instId === "25" ? state.lh25 : (duet ? "duet" : "single"), maxBars);
+    const remainingBars = Math.max(0, Number(s.bars || (s.measures && s.measures.length) || 0) - prevBars);
 
     const k25 = instId === "25" ? keyInfo25(s) : null;
     const kicker = instId === "25"
       ? `${esc(s.genre || "25현 가야금")} · No.${no} · 25현 가야금`
       : `${esc(s.genre || "12현 가야금")} · No.${no}`;
     const pills = instId === "25"
-      ? `<span class="pill pill-accent">${esc(s.genre || "")}</span>
+      ? `${isNew ? '<span class="new-badge">NEW</span>' : ""}${dateTxt ? `<span class="pill">${esc(dateTxt)} 등록</span>` : ""}
+         <span class="pill pill-accent">${esc(s.genre || "")}</span>
          <span class="pill">25현 독주 · 양손 대보표</span>
          <span class="pill ${k25.cls}">${esc(k25.pill)}</span>
          <span class="pill">${esc(s.difficulty || "")}</span>
          <span class="pill">${esc(s.meter)}</span>
          <span class="pill">${esc(s.tempo)}</span>
          <span class="pill">${s.bars}마디</span>`
-      : `<span class="pill pill-accent">${esc(s.genre || "")}</span>
+      : `${isNew ? '<span class="new-badge">NEW</span>' : ""}${dateTxt ? `<span class="pill">${esc(dateTxt)} 등록</span>` : ""}
+         <span class="pill pill-accent">${esc(s.genre || "")}</span>
          <span class="pill">${duet ? "2중주 · 가야금 1·2" : "단선율"}</span>
          <span class="pill">${esc(s.meter)}</span>
          <span class="pill">${esc(s.tempo)}</span>
@@ -900,7 +1107,10 @@
     const sideNote = instId === "25"
       ? "표지는 곡명·아티스트·장르·조율(키) 정보예요. 오선보는 미리보기와 이 곡 PDF에서 확인할 수 있어요."
       : "표지는 곡명·아티스트·장르·편성 정보예요. 오선보는 미리보기와 이 곡 PDF에서 확인할 수 있어요.";
-    const priceNote = `${mr ? "악보 PDF + 피아노 MR(MP3)" : "악보 PDF"}${instId === "25" ? " · 초급/중급 왼손 수록" : ""} · 정식 판매 전 예정가<br>회원가입 · 결제 미연동`;
+    const itemDesc = `${mr ? "악보 PDF + 피아노 MR(MP3)" : "악보 PDF"}${instId === "25" ? " · 초급/중급 왼손 수록" : ""}`;
+    const priceNote = locked
+      ? `${itemDesc} · <b>결제 후 전체 악보·PDF·완곡 MR 잠금 해제</b><br>미리보기 앞 ${prevBars}마디 · 미리듣기 ${prevSec}초 · 디지털 상품(배송 없음)`
+      : `${itemDesc} · <b>구매 완료 · 전체 악보·PDF·완곡 MR 이용 가능</b><br>디지털 상품(배송 없음) · 구매 토큰으로 인증된 기기에서 열려요`;
 
     body.innerHTML = `
       <article class="detail">
@@ -923,26 +1133,47 @@
               <div class="d-price-note">${priceNote}</div>
             </div>
 
+            <div class="pay-status ${locked ? "locked" : "owned"}" id="payStatus" data-locked="${locked ? "1" : "0"}">${locked
+              ? `🔒 미결제 미리보기 — 앞 ${prevBars}마디 · 미리듣기 ${prevSec}초`
+              : `✓ 구매 완료 — 전체 악보 · PDF · 완곡 MR 열림`}</div>
+
             <div class="d-actions">
               <button class="btn ${inCart ? "in" : "btn-accent"}" type="button" id="detailCartBtn" data-cart-key="${esc(key)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "장바구니에 담김 ✓" : "장바구니 담기"}</button>
               <button class="btn${inWish ? " wish-on" : ""}" type="button" id="detailWishBtn" data-wish-key="${esc(key)}" aria-pressed="${inWish ? "true" : "false"}">${inWish ? "♥ 찜한 곡" : "♡ 찜하기"}</button>
-              <a class="btn btn-dark" href="${pdfHrefVal}" download="${esc(pdfDownloadName(instId, s))}">이 곡 PDF 내려받기</a>
-              <a class="btn" href="${pdfHrefVal}" target="_blank" rel="noopener noreferrer">PDF 새 창에서 보기</a>
+              ${locked ? `
+              <button class="btn btn-dark btn-lock" type="button" id="detailPdfBtn" data-need-pay="${esc(key)}">🔒 결제 후 PDF 다운로드</button>
+              <button class="btn btn-accent" type="button" id="detailBuyBtn" data-buy-key="${esc(key)}">이 곡 결제하고 잠금 해제</button>
+              ` : `
+              <a class="btn btn-dark" id="detailPdfLink" href="${esc(pdfHrefVal)}" download="${esc(pdfDownloadName(instId, s))}">이 곡 PDF 내려받기</a>
+              <a class="btn" id="detailPdfOpen" href="${esc(pdfOpenVal)}" target="_blank" rel="noopener noreferrer">PDF 새 창에서 보기</a>
+              `}
               <button class="btn${done ? " done-on" : ""}" type="button" id="doneBtn" aria-pressed="${done ? "true" : "false"}">${done ? "연주 완료 ✓" : "연주 완료 표시"}</button>
             </div>
 
-            ${playerHtml(instId, s)}
+            ${playerHtml(instId, s, key)}
 
             <section class="score-section" aria-label="오선보 미리보기">
               <div class="score-head">
-                <h2>오선보 미리보기</h2>
+                <h2>${locked ? `오선보 미리보기 <span style="font-size:12px;color:var(--muted);font-weight:600">앞 ${prevBars}마디</span>` : "오선보 전체"}</h2>
                 <div class="score-tools">
                   ${partsHtml}
                   <button class="btn btn-sm" type="button" id="zoomBtn">크게 보기</button>
                 </div>
               </div>
+              ${locked ? `<p class="score-preview-note" id="scorePreviewNote"><span>🔒 미결제 미리보기 · <b>앞 ${prevBars}마디 / 전체 ${s.bars}마디</b>만 선명하게</span><span>결제 후 전체 악보·PDF·완곡 MR이 열립니다</span></p>` : ""}
               <div class="legend-row" id="scoreLegend">${legendHtml}</div>
-              <div class="score-card"><div class="score-scroll" id="scoreScroll">${scoreSvg}</div></div>
+              <div class="score-card">
+                <div class="score-scroll" id="scoreScroll">${scoreSvg}</div>
+                ${locked ? `<div class="score-lock" id="scoreLock">
+                  <div class="score-lock-blur" aria-hidden="true"></div>
+                  <div class="score-lock-card">
+                    <div class="lock-ico">🔒</div>
+                    <h3>나머지 ${remainingBars}마디는 잠겨 있어요</h3>
+                    <p><b>결제 후 전체 악보 · PDF · 완곡 MR</b>이 열립니다.<br>지금은 앞 ${prevBars}마디와 ${prevSec}초 미리듣기만 볼 수 있어요.</p>
+                    <button class="btn btn-dark" type="button" data-buy-key="${esc(key)}">이 곡 결제하고 전체 보기</button>
+                  </div>
+                </div>` : ""}
+              </div>
             </section>
 
             <section class="tip-card">
@@ -951,12 +1182,12 @@
               <p class="source">${esc(s.source)}</p>
             </section>
 
-            <p class="license-note">수록 악보와 MR은 연주·학습용 편곡입니다. 원곡의 저작권은 각 권리자에게 있으며, 가요·OST 등은 유료 판매 전 곡별 이용 허락이 필요할 수 있어요.</p>
-
             <div class="nav-row">
               <button class="btn" type="button" id="prevBtn" ${ni <= 0 ? "disabled" : ""}>← 이전 곡</button>
               <button class="btn" type="button" id="nextBtn" ${ni >= nav.length - 1 ? "disabled" : ""}>다음 곡 →</button>
             </div>
+
+            <p class="license-note">저작권 안내 — 수록 악보와 MR은 연주·학습용 편곡입니다. 원곡의 저작권은 각 권리자에게 있으며, 가요·OST 등은 유료 판매 전 곡별 이용 허락이 필요할 수 있어요.</p>
           </div>
         </div>
       </article>`;
@@ -975,7 +1206,7 @@
         const sc = byId("scoreScroll");
         if (!sc || !RENDER25) return;
         sc.classList.remove("zoom");
-        sc.innerHTML = RENDER25(s, state.lh25);
+        sc.innerHTML = renderScoreMarkup("25", s, state.lh25, maxBars);
         const legendEl = byId("scoreLegend");
         if (legendEl) legendEl.innerHTML = LEGEND25[state.lh25];
         const zb = byId("zoomBtn"); if (zb) zb.textContent = "크게 보기";
@@ -993,7 +1224,7 @@
         const sc = byId("scoreScroll");
         if (!sc) return;
         sc.classList.remove("zoom");
-        sc.innerHTML = RENDER12(s, mode);
+        sc.innerHTML = renderScoreMarkup("12", s, mode, maxBars);
         const legendEl = byId("scoreLegend");
         if (legendEl && legends[mode]) legendEl.innerHTML = legends[mode];
         const zb = byId("zoomBtn"); if (zb) zb.textContent = "크게 보기";
@@ -1018,12 +1249,13 @@
     if (prev && !prev.disabled) prev.addEventListener("click", () => openSong(keyOf(instId, nav[ni - 1]), true));
     if (next && !next.disabled) next.addEventListener("click", () => openSong(keyOf(instId, nav[ni + 1]), true));
 
-    Player.bind(byId("mrAudio"), key, mr);
+    Player.bind(byId("mrAudio"), key, mr ? Object.assign({}, mr, { dur: locked ? prevSec : mr.dur }) : mr);
   }
 
   function openSong(key, push) {
     const it = songByKey(key);
     if (!it) return;
+    closeComplete();
     state.currentKey = it.key;
     state.inst = it.inst;
     closeDrawer();
@@ -1060,22 +1292,35 @@
     const r = document.querySelector('#inquiryForm input[name="arr"]:checked');
     return r ? r.value : "12현 단선율";
   }
+  function inqKind() {
+    const r = document.querySelector('#inquiryForm input[name="kind"]:checked');
+    return r ? r.value : "맞춤 편곡 의뢰";
+  }
+  function syncInqKind() {
+    const isLesson = inqKind() === "레슨 문의";
+    const lbl = byId("inqSongLabel"), ta = byId("inqSong");
+    if (lbl) lbl.innerHTML = isLesson ? "관심 곡 · 레슨 내용 <em>선택</em>" : "신청 곡 <em>곡명 · 아티스트</em>";
+    if (ta) ta.placeholder = isLesson ? "예) 12현 가야금 기초, 가요 반주 레슨 가능 시간대" : "예) 밤편지 (아이유) — 아직 없는 곡도 괜찮아요";
+  }
   function inqText() {
     const song = (byId("inqSong").value || "").trim();
     const contact = (byId("inqContact").value || "").trim();
     const memo = (byId("inqMemo").value || "").trim();
     const use = byId("inqUse").value || "";
+    const kind = inqKind();
     return [
-      "■ 주문 제작 · 레슨 문의서 — 야금야금 가야금 스튜디오",
-      "· 신청 곡: " + (song || "(미입력)"),
+      "■ 편곡 · 레슨 문의서 — 야금야금 가야금 스튜디오",
+      "· 문의 유형: " + kind,
+      "· " + (kind === "레슨 문의" ? "관심 곡 · 레슨 내용" : "신청 곡") + ": " + (song || (kind === "레슨 문의" ? "(해당 없음)" : "(미입력)")),
       "· 편성: " + inqArr(),
       "· 용도: " + use,
       "· 연락처: " + (contact || "(미입력)"),
       "· 요청 사항: " + (memo || "없음"),
-      "· 안내: 사이트 내 회원가입·결제·발송은 미연동입니다."
+      "· 안내: 곡별 악보는 사이트에서 바로 결제할 수 있고, 편곡·레슨 문의는 운영자에게 전달해 주세요."
     ].join("\n");
   }
   function updateInqPreview() {
+    syncInqKind();
     const pre = byId("inqPreview");
     if (pre) pre.textContent = inqText();
   }
@@ -1110,7 +1355,7 @@
     const songEl = byId("inqSong"), contactEl = byId("inqContact");
     const song = (songEl.value || "").trim();
     const contact = (contactEl.value || "").trim();
-    if (!song) { toast("신청 곡을 먼저 입력해 주세요."); songEl.focus(); return; }
+    if (inqKind() !== "레슨 문의" && !song) { toast("신청 곡을 먼저 입력해 주세요."); songEl.focus(); return; }
     if (!contact) { toast("답변 받을 연락처를 입력해 주세요."); contactEl.focus(); return; }
     const text = inqText();
     const done = ok => {
@@ -1142,6 +1387,406 @@
       document.body.removeChild(ta);
       return ok;
     } catch (e) { return false; }
+  }
+
+  // ---------- 결제 모달 · 내 구매 내역 (PG 연동 UI) ----------
+  function checkoutError(msg) {
+    const el = byId("checkoutError");
+    if (!el) return;
+    if (!msg) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = msg;
+  }
+  function showCheckoutStep(n) {
+    const s1 = byId("checkoutStep1"), s2 = byId("checkoutStep2");
+    if (s1) s1.hidden = n !== 1;
+    if (s2) s2.hidden = n !== 2;
+    paintSteps("checkoutSteps", n === 1 ? 2 : 3);
+  }
+  function renderCheckoutItems() {
+    const wrap = byId("checkoutItems");
+    const totalEl = byId("checkoutTotal");
+    if (!wrap) return;
+    const items = cart.map(songByKey).filter(Boolean);
+    wrap.innerHTML = items.map(it => `
+      <div class="checkout-item">
+        <div><b>${esc(it.s.title)}</b><small>${esc(instOf(it.inst).label)} · ${esc(kindLabel(it.inst, it.s))} · ${esc(it.s.artist)}</small></div>
+        <span class="ci-price">${fmtWon(priceOf(it.inst, it.s))}</span>
+      </div>`).join("");
+    const total = items.reduce((sum, it) => sum + priceOf(it.inst, it.s), 0);
+    if (totalEl) totalEl.textContent = fmtWon(total);
+  }
+  function openCheckout() {
+    if (!previewLockEnabled()) { toast("결제 연동 전입니다."); return; }
+    const items = cart.map(songByKey).filter(Boolean);
+    if (!items.length) { toast("장바구니가 비어 있어요."); return; }
+    closeComplete();
+    closeDrawer();
+    pendingOrder = null;
+    pendingBuyer = null;
+    showCheckoutStep(1);
+    checkoutError("");
+    renderCheckoutItems();
+    const note = byId("checkoutModeNote");
+    if (note) {
+      note.classList.toggle("live", PAY_CFG.mode === "live");
+      note.textContent = PAY_CFG.mode === "live" && PAY_CFG.tossClientKey
+        ? "토스페이먼츠 결제창으로 이동합니다. 결제를 마치면 자동으로 돌아와 구매 토큰이 발급돼요."
+        : (PAY_CFG.mode === "live"
+          ? "라이브 모드이지만 tossClientKey가 비어 있어 테스트 결제창으로 진행합니다. config.js를 확인해 주세요."
+          : "테스트 결제 모드예요 — 실제 카드 청구 없이 모의 승인으로 결제·잠금 해제 흐름을 검증합니다.");
+    }
+    const bd = byId("checkoutBackdrop");
+    if (!bd) return;
+    bd.hidden = false;
+    document.body.classList.add("no-scroll");
+    const nameEl = byId("buyerName"); if (nameEl) nameEl.focus();
+  }
+  function openCheckoutForSong(key) {
+    if (key && cart.indexOf(key) < 0) addToCart(key, true);
+    openCheckout();
+  }
+  function closeCheckout() {
+    const bd = byId("checkoutBackdrop");
+    if (!bd || bd.hidden) return;
+    bd.hidden = true;
+    const other = byId("purchasesBackdrop");
+    const comp = byId("completeBackdrop");
+    if ((!other || other.hidden) && (!comp || comp.hidden)) document.body.classList.remove("no-scroll");
+    pendingOrder = null;
+    pendingBuyer = null;
+    payBusy = false;
+    const btn = byId("checkoutSubmit"); if (btn) btn.disabled = false;
+    const mbtn = byId("mockPayApprove"); if (mbtn) mbtn.disabled = false;
+    showCheckoutStep(1);
+  }
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const found = Array.prototype.slice.call(document.querySelectorAll("script[data-src]"))
+        .find(s => s.getAttribute("data-src") === src);
+      if (found) { resolve(); return; }
+      const s = document.createElement("script");
+      s.src = src; s.async = true; s.setAttribute("data-src", src);
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("결제 모듈을 불러오지 못했어요."));
+      document.head.appendChild(s);
+    });
+  }
+  async function requestTossPayment(order, buyer) {
+    await loadScriptOnce("https://js.tosspayments.com/v2/standard");
+    if (!window.TossPayments) throw new Error("토스페이먼츠 모듈을 찾지 못했어요.");
+    const tp = window.TossPayments(PAY_CFG.tossClientKey);
+    const base = location.origin + location.pathname;
+    await tp.requestPayment("카드", {
+      amount: order.amount,
+      orderId: order.orderId,
+      orderName: order.orderName,
+      customerName: buyer && buyer.name ? buyer.name : undefined,
+      customerEmail: buyer && buyer.email ? buyer.email : undefined,
+      successUrl: base + "?payment=success",
+      failUrl: base + "?payment=fail"
+    });
+  }
+  function showMockPayment(order, methodKey) {
+    const set = (id, v) => { const el = byId(id); if (el) el.textContent = v; };
+    const pm = PAY_METHODS[methodKey] || PAY_METHODS.card;
+    set("mockOrderId", order.orderId);
+    set("mockOrderName", order.orderName);
+    set("mockAmount", fmtWon(order.amount));
+    set("mockMethodName", pm.mock);
+    set("mockMethodLabel", pm.label);
+    showCheckoutStep(2);
+  }
+  async function submitCheckout() {
+    if (payBusy) return;
+    checkoutError("");
+    const name = ((byId("buyerName") || {}).value || "").trim();
+    const email = ((byId("buyerEmail") || {}).value || "").trim();
+    const agree = !!(byId("agreeTerms") && byId("agreeTerms").checked);
+    if (!cart.length) { checkoutError("장바구니가 비어 있어요."); return; }
+    if (!name) { checkoutError("주문자 이름을 입력해 주세요."); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { checkoutError("이메일 주소를 확인해 주세요."); return; }
+    if (!agree) { checkoutError("이용약관·결제 안내에 동의해 주세요."); return; }
+    payBusy = true;
+    const btn = byId("checkoutSubmit"); if (btn) btn.disabled = true;
+    try {
+      // 1) 서버 주문 생성 — 금액은 서버 카탈로그 기준으로 다시 계산된다 (금액 위변조 방지)
+      const order = await apiFetch("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({ items: cart.slice(), buyer: { name: name, email: email }, agree: true })
+      });
+      pendingOrder = order;
+      pendingBuyer = { name: name, email: email };
+      // 2) 결제 진행 — live 이면 토스페이먼츠 결제창, test 이면 모의 결제창
+      state.payMethod = currentPayMethod();
+      if (PAY_CFG.mode === "live" && PAY_CFG.tossClientKey) {
+        await requestTossPayment(order, pendingBuyer);
+        return; // successUrl 로 리다이렉트
+      }
+      showMockPayment(order, state.payMethod);
+    } catch (e) {
+      checkoutError(e.message || "주문을 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      payBusy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+  async function approveTestPayment() {
+    if (payBusy || !pendingOrder) return;
+    payBusy = true;
+    const btn = byId("mockPayApprove"); if (btn) btn.disabled = true;
+    try {
+      const paymentKey = "test_" + pendingOrder.orderId + "_" + Math.random().toString(36).slice(2, 8);
+      const res = await apiFetch("/api/payments/confirm", {
+        method: "POST",
+        body: JSON.stringify({ paymentKey: paymentKey, orderId: pendingOrder.orderId, amount: pendingOrder.amount })
+      });
+      completePurchase(res);
+    } catch (e) {
+      showCheckoutStep(1);
+      checkoutError(e.message || "결제 승인에 실패했어요.");
+    } finally {
+      payBusy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+  function completePurchase(res) {
+    if (!res || !res.token) { checkoutError("구매 토큰을 받지 못했어요."); return; }
+    const songs = Array.isArray(res.items) ? res.items.slice() : [];
+    const buyer = pendingBuyer ? { name: pendingBuyer.name, email: pendingBuyer.email } : null;
+    upsertPurchase({
+      token: res.token, orderId: res.orderId, orderName: res.orderName, amount: res.amount,
+      songs: songs, purchasedAt: new Date().toISOString(), expiresAt: res.expiresAt || null
+    });
+    cart = [];
+    saveIds(STORE.cartKey, cart);
+    closeCheckout();
+    renderCounts();
+    renderGrid();
+    if (state.currentKey && songs.indexOf(state.currentKey) >= 0) renderDetail(state.currentKey);
+    refreshShopUI();
+    renderPurchasesModal();
+    openComplete(res, buyer, state.payMethod || "card");
+    toast("결제 완료! 전체 악보·PDF·완곡 MR 잠금이 해제되었어요.");
+  }
+  // 4단계 완료 — 바로 다운로드 + 이메일 링크 발송 안내
+  function openComplete(res, buyer, methodKey) {
+    const body = byId("completeBody"), bd = byId("completeBackdrop");
+    if (!body || !bd) return;
+    const items = (res.items || []).map(songByKey).filter(Boolean);
+    const pm = PAY_METHODS[methodKey] || PAY_METHODS.card;
+    const email = buyer && buyer.email ? buyer.email : "";
+    const emailTxt = email ? `<b>${esc(email)}</b>` : "결제 때 입력한 이메일";
+    body.innerHTML = `
+      <div class="complete-head">
+        <b>${esc(res.orderName || "야금야금 악보")}</b>
+        <span>주문번호 ${esc(res.orderId || "")} · ${fmtWon(res.amount || 0)} · ${esc(pm.label)}</span>
+      </div>
+      <p class="complete-note"><b>디지털 상품 · 배송 없음</b> — 결제 즉시 다운로드. 아래에서 바로 내려받으세요.</p>
+      <div class="complete-list">
+        ${items.map(it => {
+          const pdf = downloadHrefFor(res, it.key, "pdf");
+          const mr = mrOf(it.inst, it.s) ? downloadHrefFor(res, it.key, "mr") : "";
+          return `<div class="complete-song" data-song="${esc(it.key)}">
+            <div class="cs-top"><b>${esc(it.s.title)}</b><small>${esc(instOf(it.inst).label)} · ${esc(kindLabel(it.inst, it.s))} · ${esc(it.s.artist)}</small></div>
+            <div class="cs-links">
+              <a class="btn btn-accent" href="${esc(pdf)}" download="${esc(pdfDownloadName(it.inst, it.s))}" data-dl="pdf">PDF 바로 받기</a>
+              ${mr ? `<a class="btn btn-dark" href="${esc(mr)}" download="${esc(mrDownloadName(it.inst, it.s))}" data-dl="mr">MR 바로 받기</a>` : ""}
+              <button class="btn" type="button" data-open-owned-song="${esc(it.key)}">악보 열기</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="complete-mail">
+        <h3>이메일 링크 발송 안내</h3>
+        <p>${emailTxt}로 다운로드 링크를 받아볼 수 있도록 준비 중이에요. 자동 발송 전까지는 이 화면에서 바로 내려받고, 다른 기기에서는 주문번호 <b>${esc(res.orderId || "")}</b>와 이메일로 마이페이지 → 구매 복구를 이용해 주세요.</p>
+      </div>`;
+    bd.hidden = false;
+    document.body.classList.add("no-scroll");
+    paintSteps("completeSteps", 4);
+  }
+  function closeComplete() {
+    const bd = byId("completeBackdrop");
+    if (!bd || bd.hidden) return;
+    bd.hidden = true;
+    const open = ["inquiryBackdrop", "checkoutBackdrop", "purchasesBackdrop", "installBackdrop"].some(id => {
+      const el = byId(id); return el && !el.hidden;
+    });
+    const drawer = byId("shopDrawer");
+    if (!open && (!drawer || drawer.hidden)) document.body.classList.remove("no-scroll");
+  }
+  // 토스페이먼츠 결제 성공/실패 리다이렉트 처리 (?paymentKey=...&orderId=...&amount=...)
+  function handlePaymentReturn() {
+    const q = new URLSearchParams(location.search || "");
+    if (q.get("payment") === "fail" || q.get("code")) {
+      toast(q.get("message") || "결제가 취소되었거나 실패했어요.");
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+      return Promise.resolve();
+    }
+    const paymentKey = q.get("paymentKey"), orderId = q.get("orderId"), amount = q.get("amount");
+    if (!paymentKey || !orderId || !amount) return Promise.resolve();
+    return apiFetch("/api/payments/confirm", {
+      method: "POST",
+      body: JSON.stringify({ paymentKey: paymentKey, orderId: orderId, amount: Number(amount) })
+    }).then(res => { completePurchase(res); })
+      .catch(err => { toast(err.message || "결제 승인에 실패했어요."); })
+      .finally(() => { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} });
+  }
+
+  function setMpTab(tab) {
+    state.mpTab = (tab === "downloads" || tab === "wish") ? tab : "purchases";
+    const map = {
+      purchases: ["mpTabPurchases", "mpPanelPurchases"],
+      downloads: ["mpTabDownloads", "mpPanelDownloads"],
+      wish: ["mpTabWish", "mpPanelWish"]
+    };
+    Object.keys(map).forEach(k => {
+      const btn = byId(map[k][0]), panel = byId(map[k][1]);
+      const on = k === state.mpTab;
+      if (btn) { btn.classList.toggle("on", on); btn.setAttribute("aria-selected", on ? "true" : "false"); }
+      if (panel) panel.hidden = !on;
+    });
+  }
+  function openPurchases(tab) {
+    const bd = byId("purchasesBackdrop");
+    if (!bd) return;
+    closeComplete();
+    state.mpTab = (tab === "wish" || tab === "downloads") ? tab : "purchases";
+    renderPurchasesModal();
+    bd.hidden = false;
+    document.body.classList.add("no-scroll");
+    const msg = byId("restoreMsg"); if (msg) msg.hidden = true;
+  }
+  function closePurchases() {
+    const bd = byId("purchasesBackdrop");
+    if (!bd || bd.hidden) return;
+    bd.hidden = true;
+    const other = byId("checkoutBackdrop");
+    const comp = byId("completeBackdrop");
+    if ((!other || other.hidden) && (!comp || comp.hidden)) document.body.classList.remove("no-scroll");
+  }
+  function renderPurchasesModal() {
+    rebuildOwned();
+    const list = byId("purchasesList");
+    const pc = byId("mpPurchasesCount"); if (pc) pc.textContent = String(purchases.length);
+    const wc = byId("mpWishCount"); if (wc) wc.textContent = String(wish.length);
+
+    // 1) 구매 내역
+    if (list) {
+      if (!purchases.length) {
+        list.innerHTML = `<div class="purchases-empty"><b>아직 구매 내역이 없어요.</b>곡을 결제하면 구매한 곡의 PDF·완곡 MR·전체 악보를 여기서 다시 열 수 있어요.</div>`;
+      } else {
+        list.innerHTML = purchases.slice().reverse().map(p => {
+          const songs = (p.songs || []).map(songByKey).filter(Boolean);
+          const date = p.purchasedAt ? String(p.purchasedAt).slice(0, 10) : "";
+          const exp = p.expiresAt ? fmtDate(new Date(Number(p.expiresAt) * 1000).toISOString().slice(0, 10)) : "";
+          return `<article class="purchase-card" data-order-id="${esc(p.orderId)}">
+            <div class="purchase-head">
+              <div><b>${esc(p.orderName || "야금야금 악보")}</b><small>주문번호 ${esc(p.orderId)} · ${esc(date)}${exp ? " · 이용기한 " + esc(exp) + "까지" : ""}</small></div>
+              <span class="p-amount">${fmtWon(p.amount)}</span>
+            </div>
+            ${songs.map(it => {
+              const pdf = downloadHrefFor(p, it.key, "pdf");
+              const mr = mrOf(it.inst, it.s) ? downloadHrefFor(p, it.key, "mr") : "";
+              return `<div class="purchase-song" data-song="${esc(it.key)}">
+                <div class="ps-info"><b>${esc(it.s.title)}</b><small>${esc(instOf(it.inst).label)} · ${esc(kindLabel(it.inst, it.s))}</small></div>
+                <div class="ps-links">
+                  <a class="btn btn-sm btn-dark" href="${esc(pdf)}" download="${esc(pdfDownloadName(it.inst, it.s))}" data-dl="pdf">PDF 받기</a>
+                  <a class="btn btn-sm" href="${esc(mr)}" download="${esc(mrDownloadName(it.inst, it.s))}" data-dl="mr">MR 받기</a>
+                  <button class="btn btn-sm" type="button" data-open-owned-song="${esc(it.key)}">악보 열기</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </article>`;
+        }).join("");
+      }
+    }
+
+    // 2) 다시 다운로드 — 구매한 곡을 한 번에 모아 보기
+    const dl = byId("mpDownloads");
+    const owned = [];
+    purchases.slice().reverse().forEach(p => {
+      (p.songs || []).map(songByKey).filter(Boolean).forEach(it => {
+        if (!owned.some(o => o.key === it.key)) owned.push({ p: p, it: it });
+      });
+    });
+    const dc = byId("mpDownloadsCount"); if (dc) dc.textContent = String(owned.length);
+    if (dl) {
+      if (!owned.length) {
+        dl.innerHTML = `<div class="purchases-empty"><b>다시 내려받을 곡이 없어요.</b>결제한 곡의 PDF와 완곡 MR을 여기서 한 번에 다시 받을 수 있어요.</div>`;
+      } else {
+        dl.innerHTML = `<div class="mp-list">` + owned.map(({ p, it }) => {
+          const pdf = downloadHrefFor(p, it.key, "pdf");
+          const mr = mrOf(it.inst, it.s) ? downloadHrefFor(p, it.key, "mr") : "";
+          return `<div class="mp-row" data-song="${esc(it.key)}">
+            <div class="mp-row-info"><b>${esc(it.s.title)}</b><small>${esc(instOf(it.inst).label)} · ${esc(kindLabel(it.inst, it.s))} · ${esc(it.s.artist)} · ${esc(fileLabel(it.inst, it.s))}</small></div>
+            <div class="mp-row-links">
+              <a class="btn btn-dark btn-sm" href="${esc(pdf)}" download="${esc(pdfDownloadName(it.inst, it.s))}" data-dl="pdf">PDF 받기</a>
+              ${mr ? `<a class="btn btn-sm" href="${esc(mr)}" download="${esc(mrDownloadName(it.inst, it.s))}" data-dl="mr">MR 받기</a>` : ""}
+              <button class="btn btn-sm" type="button" data-open-owned-song="${esc(it.key)}">악보 열기</button>
+            </div>
+          </div>`;
+        }).join("") + `</div>`;
+      }
+    }
+
+    // 3) 찜한 곡
+    const wl = byId("mpWish");
+    if (wl) {
+      const items = wish.map(songByKey).filter(Boolean);
+      if (!items.length) {
+        wl.innerHTML = `<div class="purchases-empty"><b>아직 찜한 곡이 없어요.</b>곡 표지의 ♡나 상세 화면의 ‘찜하기’를 눌러 찜한 곡을 모아 보세요.</div>`;
+      } else {
+        wl.innerHTML = `<div class="mp-list">` + items.map(it => {
+          const inCart = cart.indexOf(it.key) >= 0;
+          return `<div class="mp-row" data-song="${esc(it.key)}">
+            <div class="mp-row-info"><b>${esc(it.s.title)}</b><small>${esc(instOf(it.inst).label)} · ${esc(kindLabel(it.inst, it.s))} · ${esc(it.s.artist)} · ${esc(fileLabel(it.inst, it.s))}</small></div>
+            <div class="mp-row-links">
+              <span class="mp-row-price">${fmtWon(priceOf(it.inst, it.s))}</span>
+              <button class="d-item-add${inCart ? " in" : ""}" type="button" data-wish-cart="${esc(it.key)}" aria-pressed="${inCart ? "true" : "false"}">${inCart ? "담김" : "담기"}</button>
+              <button class="d-remove" type="button" data-wish-key="${esc(it.key)}" aria-label="${esc(it.s.title)} 찜 해제">빼기</button>
+            </div>
+          </div>`;
+        }).join("") + `</div>`;
+      }
+    }
+    setMpTab(state.mpTab);
+  }
+  async function restorePurchase() {
+    const inputEl = byId("restoreToken"), emailEl = byId("restoreEmail"), msg = byId("restoreMsg");
+    const input = ((inputEl || {}).value || "").trim();
+    const email = ((emailEl || {}).value || "").trim();
+    const show = (m, ok) => {
+      if (!msg) return;
+      msg.hidden = !m; msg.textContent = m || "";
+      msg.classList.toggle("error", !ok);
+    };
+    if (!input) { show("구매 토큰 또는 주문번호를 입력해 주세요.", false); return; }
+    show("", true);
+    try {
+      let res;
+      if (input.indexOf(".") >= 0) {
+        res = await apiFetch("/api/orders/verify?token=" + encodeURIComponent(input));
+      } else {
+        if (!email) { show("주문번호로 복구하려면 주문 이메일도 입력해 주세요.", false); return; }
+        res = await apiFetch("/api/orders/verify?orderId=" + encodeURIComponent(input) + "&email=" + encodeURIComponent(email));
+      }
+      if (!res || !res.valid || !res.token) throw new Error("구매 정보를 확인하지 못했어요.");
+      upsertPurchase({
+        token: res.token, orderId: res.orderId, orderName: res.orderName, amount: res.amount,
+        songs: res.items || [], purchasedAt: new Date().toISOString(), expiresAt: res.expiresAt || null
+      });
+      if (inputEl) inputEl.value = "";
+      if (emailEl) emailEl.value = "";
+      show("구매를 복구했어요. 이제 전체 악보·PDF·완곡 MR을 이용할 수 있어요.", true);
+      renderPurchasesModal();
+      renderCounts();
+      renderGrid();
+      if (state.currentKey) renderDetail(state.currentKey);
+      toast("구매 복구 완료!");
+    } catch (e) {
+      show(e.message || "구매 정보를 찾지 못했어요.", false);
+    }
   }
 
   // ---------- 라우팅 ----------
@@ -1184,7 +1829,38 @@
 
     // 머리글 버튼
     const cartOpen = byId("cartOpenBtn"); if (cartOpen) cartOpen.addEventListener("click", () => openDrawer("cart"));
-    const wishOpen = byId("wishOpenBtn"); if (wishOpen) wishOpen.addEventListener("click", () => openDrawer("wish"));
+    const wishOpen = byId("wishOpenBtn"); if (wishOpen) wishOpen.addEventListener("click", () => openPurchases("wish"));
+    const purchasesOpen = byId("purchasesOpenBtn"); if (purchasesOpen) purchasesOpen.addEventListener("click", () => openPurchases("purchases"));
+    const purchasesClose = byId("purchasesClose"); if (purchasesClose) purchasesClose.addEventListener("click", closePurchases);
+    const purchasesBd = byId("purchasesBackdrop");
+    if (purchasesBd) purchasesBd.addEventListener("click", ev => { if (ev.target === purchasesBd) closePurchases(); });
+    // 마이페이지 탭 — 구매 내역 · 다시 다운로드 · 찜한 곡
+    const mpTabs = [
+      ["mpTabPurchases", "purchases"], ["mpTabDownloads", "downloads"], ["mpTabWish", "wish"]
+    ];
+    mpTabs.forEach(pair => {
+      const b = byId(pair[0]);
+      if (b) b.addEventListener("click", () => { setMpTab(pair[1]); });
+    });
+    // 결제 완료 모달
+    const completeClose = byId("completeClose"); if (completeClose) completeClose.addEventListener("click", closeComplete);
+    const completeDone = byId("completeDone"); if (completeDone) completeDone.addEventListener("click", closeComplete);
+    const completeMyPage = byId("completeMyPage");
+    if (completeMyPage) completeMyPage.addEventListener("click", () => {
+      closeComplete();
+      openPurchases("purchases");
+    });
+    const completeBd = byId("completeBackdrop");
+    if (completeBd) completeBd.addEventListener("click", ev => { if (ev.target === completeBd) closeComplete(); });
+    const restoreBtn = byId("restoreBtn"); if (restoreBtn) restoreBtn.addEventListener("click", restorePurchase);
+    // 결제 모달
+    const checkoutClose = byId("checkoutClose"); if (checkoutClose) checkoutClose.addEventListener("click", closeCheckout);
+    const checkoutCancel = byId("checkoutCancel"); if (checkoutCancel) checkoutCancel.addEventListener("click", closeCheckout);
+    const mockPayCancel = byId("mockPayCancel"); if (mockPayCancel) mockPayCancel.addEventListener("click", closeCheckout);
+    const checkoutSubmit = byId("checkoutSubmit"); if (checkoutSubmit) checkoutSubmit.addEventListener("click", submitCheckout);
+    const mockPayApprove = byId("mockPayApprove"); if (mockPayApprove) mockPayApprove.addEventListener("click", approveTestPayment);
+    const checkoutBd = byId("checkoutBackdrop");
+    if (checkoutBd) checkoutBd.addEventListener("click", ev => { if (ev.target === checkoutBd) closeCheckout(); });
     const tabCart = byId("tabCart"); if (tabCart) tabCart.addEventListener("click", () => { state.drawerTab = "cart"; renderDrawer(); });
     const tabWish = byId("tabWish"); if (tabWish) tabWish.addEventListener("click", () => { state.drawerTab = "wish"; renderDrawer(); });
     const drawerClose = byId("drawerClose"); if (drawerClose) drawerClose.addEventListener("click", closeDrawer);
@@ -1247,6 +1923,26 @@
         renderGenreTabs(); renderKeyTabs(); renderGrid();
         return;
       }
+      const openOwned = t.closest("[data-open-owned-song]");
+      if (openOwned) {
+        ev.preventDefault();
+        const k = openOwned.getAttribute("data-open-owned-song");
+        closePurchases();
+        openSong(k, true);
+        return;
+      }
+      const needPay = t.closest("[data-need-pay]");
+      if (needPay) {
+        ev.preventDefault();
+        openCheckoutForSong(needPay.getAttribute("data-need-pay"));
+        return;
+      }
+      const buyBtn = t.closest("[data-buy-key]");
+      if (buyBtn) {
+        ev.preventDefault();
+        openCheckoutForSong(buyBtn.getAttribute("data-buy-key"));
+        return;
+      }
       const cartBtn = t.closest("[data-cart-key]");
       if (cartBtn) { toggleCart(cartBtn.getAttribute("data-cart-key")); return; }
       const wishBtn = t.closest("[data-wish-key]");
@@ -1289,6 +1985,12 @@
       if (ev.key !== "Escape") return;
       const bd = byId("inquiryBackdrop");
       if (bd && !bd.hidden) { closeInquiry(); return; }
+      const cbd = byId("checkoutBackdrop");
+      if (cbd && !cbd.hidden) { closeCheckout(); return; }
+      const completeBd = byId("completeBackdrop");
+      if (completeBd && !completeBd.hidden) { closeComplete(); return; }
+      const pbd = byId("purchasesBackdrop");
+      if (pbd && !pbd.hidden) { closePurchases(); return; }
       const dr = byId("shopDrawer");
       if (dr && !dr.hidden) closeDrawer();
     });
@@ -1297,8 +1999,21 @@
     window.addEventListener("hashchange", routeFromHash);
     routeFromHash();
 
+    // 저장된 구매 토큰 서버 재검증 + 토스 결제 리다이렉트 처리
+    handlePaymentReturn()
+      .then(() => verifyAllPurchases())
+      .then(() => {
+        renderCounts();
+        renderGrid();
+        renderPurchasesModal();
+        if (state.currentKey) renderDetail(state.currentKey);
+      });
+
     window.__shop = {
       openSong, closeDetail, openDrawer, closeDrawer, openInquiry, closeInquiry,
+      openCheckout, closeCheckout, openPurchases, closePurchases, restorePurchase, openComplete, closeComplete, closePurchases,
+      getPurchases: () => purchases.slice(), isOwnedKey,
+      PAY_CFG,
       getState: () => ({ inst: state.inst, genre: Object.assign({}, state.genre), key25: state.key25, query: Object.assign({}, state.query), lh25: state.lh25, currentKey: state.currentKey }),
       getCart: () => cart.slice(), getWish: () => wish.slice(),
       visibleSongs: () => visibleSongs(state.inst).map(s => keyOf(state.inst, s)),

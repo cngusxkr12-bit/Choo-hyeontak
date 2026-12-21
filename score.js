@@ -49,7 +49,7 @@
   };
 
   // ---------- layout constants (SVG user units) ----------
-  const VBW = 344;
+  const VBW = 489;
   const X0 = 8, X1 = VBW - 8;
   const SP = 4.4;                    // staff space — 섬집 아기 사진 비율
   const STAFF_LINE = 0.45;
@@ -168,42 +168,28 @@
     return best;
   }
 
+  // 한 줄에 4마디씩 고정 (마지막 줄만 4·3·2마디 — 한 마디만 남는 줄은 만들지 않는다)
+  const BARS_PER_SYSTEM = 4;
   function candidateGroups(n) {
-    const chunk = k => {
-      const out = [];
-      let i = 0;
-      while (i < n) {
-        const rest = n - i;
-        let take;
-        if (rest <= k) take = rest;
-        else if (rest === k + 1) take = k - 1;   // 마지막에 한 마디만 남지 않도록
-        else take = k;
-        const g = [];
-        for (let j = i; j < i + take; j++) g.push(j);
-        out.push(g);
-        i += take;
-      }
-      return out;
-    };
-    const cands = [];
-    for (const k of [4, 3, 2]) {
-      const g = chunk(k);
-      if (g.every(x => x.length <= k) && !cands.some(c => JSON.stringify(c) === JSON.stringify(g))) cands.push(g);
+    const k = BARS_PER_SYSTEM;
+    const out = [];
+    let i = 0;
+    while (i < n) {
+      const rest = n - i;
+      let take;
+      if (rest <= k) take = rest;
+      else if (rest === k + 1) take = k - 1;   // 마지막에 한 마디만 남지 않도록
+      else take = k;
+      const g = [];
+      for (let j = i; j < i + take; j++) g.push(j);
+      out.push(g);
+      i += take;
     }
-    return cands;
+    return [out];
   }
 
   function systemGroups(song) {
-    const n = song.measures.length;
-    const cands = candidateGroups(n);
-    for (const groups of cands) {
-      let ok = true;
-      for (let gi = 0; gi < groups.length; gi++) {
-        if (minGapRatio(song, groups[gi], gi === 0) < 1.0) { ok = false; break; }
-      }
-      if (ok) return groups;
-    }
-    return cands[cands.length - 1];
+    return candidateGroups(song.measures.length)[0];
   }
 
   function yOfStep(step, sp) { return (step - 30) * sp / 2; }
@@ -595,11 +581,85 @@
         }
       });
     }
-    // lyrics & sustain lines
+    // lyrics & sustain lines (인접 가사끼리 겹치지 않게 글자 크기 자동 맞춤 + 두 줄 나눔)
     const byMeasure = new Map();
     for (const n of plan.notes) {
       if (!byMeasure.has(n.measure)) byMeasure.set(n.measure, []);
       byMeasure.get(n.measure).push(n);
+    }
+    const lyricNotes = plan.notes
+      .filter(n => { const ly = n.e.ly || ""; return ly && !"—–-".includes(ly.trim()); })
+      .sort((a, b) => a.cx - b.cx);
+    const lfs = new Map();
+    const lwrap = new Map();
+    const LY_PAD = 1.4, LY_MIN_FS = 4.6;
+    for (const n of lyricNotes) {
+      let fs = LYRIC_FS;
+      if (n.e.ly.length > 4) fs = 6.6;
+      else if (n.e.ly.length > 2) fs = 7.8;
+      lfs.set(n, fs);
+    }
+    const lyLinesOf = n => lwrap.get(n) || [n.e.ly];
+    const lyMaxW = (n, fs) => Math.max(...lyLinesOf(n).map(t => textW(t, fs)));
+    const fitPass = () => {
+      for (let pass = 0; pass < 4; pass++) {
+        for (let i = 0; i + 1 < lyricNotes.length; i++) {
+          const a = lyricNotes[i], b = lyricNotes[i + 1];
+          const gap = b.cx - a.cx;
+          if (gap <= 0) continue;
+          const fa = lfs.get(a), fb = lfs.get(b);
+          const half = lyMaxW(a, fa) / 2 + lyMaxW(b, fb) / 2;
+          if (half + LY_PAD > gap) {
+            const k = Math.max(0.45, (gap - LY_PAD) / half);
+            lfs.set(a, Math.max(LY_MIN_FS, fa * k));
+            lfs.set(b, Math.max(LY_MIN_FS, fb * k));
+          }
+        }
+      }
+    };
+    fitPass();
+    // 최소 글자 크기로도 인접 가사와 닿는 가사는 두 줄로 나눠 폭을 줄인다
+    for (let round = 0; round < 12; round++) {
+      let worst = null;
+      for (let i = 0; i + 1 < lyricNotes.length; i++) {
+        const a = lyricNotes[i], b = lyricNotes[i + 1];
+        const gap = b.cx - a.cx;
+        if (gap <= 0) continue;
+        const fa = lfs.get(a), fb = lfs.get(b);
+        const over = lyMaxW(a, fa) / 2 + lyMaxW(b, fb) / 2 + LY_PAD - gap;
+        if (over > 0.05) {
+          const cands = [a, b].filter(n => !lwrap.has(n) && n.e.ly.length >= 2);
+          if (!cands.length) continue;
+          const n = cands.sort((x, y) => y.e.ly.length - x.e.ly.length)[0];
+          if (!worst || over > worst.over) worst = { n, over };
+        }
+      }
+      if (!worst) break;
+      const ly = worst.n.e.ly;
+      const mid = Math.floor(ly.length / 2);
+      let cut = -1;
+      for (let k = 0; k < ly.length; k++) if (ly[k] === ' ' && (cut < 0 || Math.abs(k - mid) < Math.abs(cut - mid))) cut = k;
+      if (cut < 0) cut = mid;
+      const l1 = ly.slice(0, cut).trim(), l2 = ly.slice(cut).trim();
+      if (!l1 || !l2) { lwrap.set(worst.n, [ly]); continue; }
+      lwrap.set(worst.n, [l1, l2]);
+      lfs.set(worst.n, Math.max(LY_MIN_FS, lfs.get(worst.n)));
+      fitPass();
+    }
+    // 두 줄로 나눠도 미세하게 닿는 경우(긴 영문 가사 등)만 조금 더 줄여 여백을 확보한다
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 0; i + 1 < lyricNotes.length; i++) {
+        const a = lyricNotes[i], b = lyricNotes[i + 1];
+        const gap = b.cx - a.cx;
+        if (gap <= 0) continue;
+        const fa = lfs.get(a), fb = lfs.get(b);
+        const half = lyMaxW(a, fa) / 2 + lyMaxW(b, fb) / 2;
+        if (half + 0.9 > gap) {
+          const k = Math.max(0.4, (gap - 0.9) / half);
+          lfs.set(a, Math.max(3.6, fa * k));
+          lfs.set(b, Math.max(3.6, fb * k));
+        }
+      }
     }
     for (const arr of byMeasure.values()) {
       arr.sort((a, b) => a.cx - b.cx);
@@ -614,12 +674,12 @@
           if (xe - xs > 3) out.push(stroke(xs, Y(plan.lyricBase + 0.30 * LYRIC_FS), xe, Y(plan.lyricBase + 0.30 * LYRIC_FS), 0.6, INK));
           return;
         }
-        let fs = LYRIC_FS;
-        if (ly.length > 4) fs = 6.6;
-        else if (ly.length > 2) fs = 7.8;
-        const avail = Math.max(10, 2 * Math.min(n.cx - left, right - n.cx) - 4);
-        while (textW(ly, fs) > avail && fs > 5.2) fs -= 0.4;
-        out.push(`<text x="${f(n.cx)}" y="${f(Y(plan.lyricBase))}" text-anchor="middle" font-family="${FONT}" font-size="${f(fs)}" font-weight="500" fill="${INK}">${esc(ly)}</text>`);
+        const fs = lfs.get(n) || LYRIC_FS;
+        const lines = lwrap.get(n) || [ly];
+        lines.forEach((line, li) => {
+          const yRel = plan.lyricBase - li * fs * 1.05;
+          out.push(`<text x="${f(n.cx)}" y="${f(Y(yRel))}" text-anchor="middle" font-family="${FONT}" font-size="${f(fs)}" font-weight="500" fill="${INK}">${esc(line)}</text>`);
+        });
         const d = n.e.d;
         if (d >= 2 - 1e-6 && ly.length <= 2 && n.e.p !== null) {
           const w = textW(ly, fs);
@@ -659,7 +719,27 @@
     }
   }
 
-  function renderSingleScore(song, evKey) {
+  // ---------- 미리보기 잠금 모드 ----------
+  // opts.maxBars 를 주면 앞 maxBars 마디만 잘라서 선명한 미리보기 SVG 를 만든다.
+  // (shop.js 가 미결제 곡에 이 옵션을 넘겨 16마디 미리보기 + 잠금 배너를 표시한다)
+  function slicePreview(song, maxBars) {
+    const total = (song && song.measures) ? song.measures.length : 0;
+    const limit = Number(maxBars) || 0;
+    if (!song || !total || limit <= 0 || total <= limit) {
+      return { view: song, truncated: false, shown: total, total: total };
+    }
+    const view = Object.assign({}, song);
+    view.measures = song.measures.slice(0, limit);
+    if (Array.isArray(song.measures2)) view.measures2 = song.measures2.slice(0, limit);
+    return { view: view, truncated: true, shown: limit, total: total };
+  }
+  function tagPreview(svg, info) {
+    const attrs = ` data-preview="${info.truncated ? "1" : "0"}" data-bars="${info.shown}" data-total-bars="${info.total}"`;
+    const cls = info.truncated ? " score-preview" : "";
+    return String(svg).replace("<svg class=\"score-svg\"", `<svg class="score-svg${cls}"${attrs}`);
+  }
+
+  function renderSingleScore(song, evKey, truncated) {
     // 한 단만 보기 (1파트 또는 2파트) — 줄 배치와 여백은 기존 단일 오선보와 같다
     let view;
     if (evKey === "measures2") view = Object.assign({}, song, { measures: song.measures2, measures2: null });
@@ -668,7 +748,7 @@
     const plans = [];
     let mNo = 1;
     groups.forEach((g, gi) => {
-      const p = planSystem(view, g, gi === 0, gi === groups.length - 1, gi === 0, mNo);
+      const p = planSystem(view, g, gi === 0, gi === groups.length - 1 && !truncated, gi === 0, mNo);
       plans.push(p);
       mNo += g.length;
     });
@@ -690,7 +770,7 @@
     return out.join("");
   }
 
-  function renderDuetScore(song) {
+  function renderDuetScore(song, truncated) {
     const groups = systemGroups(song);
     const p1s = [], p2s = [];
     let mNo = 1;
@@ -698,7 +778,7 @@
       const withTs = gi === 0;
       const lay = clefLayout(withTs);
       const bounds = measureBounds(song, g, lay.barLeft);
-      const isLast = gi === groups.length - 1;
+      const isLast = gi === groups.length - 1 && !truncated;
       const p1 = planSystem(song, g, withTs, isLast, gi === 0, mNo, "measures", bounds);
       const p2 = planSystem(song, g, withTs, isLast, false, 1, "measures2", bounds);
       p1s.push(p1); p2s.push(p2);
@@ -739,13 +819,23 @@
     return out.join("");
   }
 
-  function renderScore(song, mode) {
-    if (song && song.measures2) {
-      if (mode === "part1") return renderSingleScore(song, "measures");
-      if (mode === "part2") return renderSingleScore(song, "measures2");
-      return renderDuetScore(song);
+  function renderScore(song, mode, opts) {
+    const info = slicePreview(song, opts && opts.maxBars);
+    const view = info.view;
+    let svg;
+    if (view && view.measures2) {
+      if (mode === "part1") svg = renderSingleScore(view, "measures", info.truncated);
+      else if (mode === "part2") svg = renderSingleScore(view, "measures2", info.truncated);
+      else svg = renderDuetScore(view, info.truncated);
+    } else {
+      svg = renderSingleScore(view, "measures", info.truncated);
     }
-    return renderSingleScore(song, "measures");
+    return tagPreview(svg, info);
+  }
+
+  // 미리보기 잠금(앞 maxBars 마디만) 렌더 — shop.js 에서도 직접 사용
+  function renderScorePreview(song, mode, maxBars) {
+    return renderScore(song, mode, { maxBars: maxBars });
   }
 
   // compute top/bottom extents of a planned system (same rules as the PDF engine)
@@ -781,5 +871,5 @@
   // ---------- 상점(shop.js) · 오프라인 검수용 공개 ----------
   window.__renderScore = renderScore;
   window.__scoreMeta = { VBW, X0, X1, SP };
-  window.GayageumScore = { renderScore: renderScore, MR_INFO: MR_INFO };
+  window.GayageumScore = { renderScore: renderScore, renderScorePreview: renderScorePreview, PREVIEW_BARS: 16, MR_INFO: MR_INFO };
 })();
