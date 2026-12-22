@@ -12,7 +12,7 @@ website/
 ├── index.html                              한지·먹색·단청주홍 상점 홈 · 상세 · 장바구니 드로어 · 결제 4단계 · 마이페이지 · 문의서 · PWA 안내
 ├── config.js                               ★ PAYMENT_CONFIG — previewOnly · apiBaseUrl · mode · tossClientKey
 ├── shop.js                                 상점 동작 · 결제 4단계 흐름 · 구매 토큰 · 미리보기 잠금 · MR 플레이어 · 라우팅 · PWA
-├── score.js · songs.js                     12현 가야금 40곡 (Bravura SVG 렌더러 + 미리보기 16마디 잠금 모드)
+├── score.js · songs.js                     12현 가야금 50곡 (Bravura SVG 렌더러 + 미리보기 12마디 잠금 모드)
 ├── score25.js · songs25.js                 25현 가야금 44곡 (E♭·A♭ 대보표 + 미리보기 16마디 잠금 모드)
 ├── bravura.js                              Bravura SMuFL 글리프 외곽선
 ├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치 · 앱 셸 서비스워커 · 아이콘 3종
@@ -23,7 +23,7 @@ website/
 └── mr25-preview/  (44종)  25현 피아노 MR 20초 미리듣기 MP3
 ```
 
-> ⚠️ 전체 PDF 84종(`pdf/songs/*.pdf` · `pdf/songs25/*.pdf`)과 완곡 MR 84곡(`mr/*.mp3` · `mr25/*.mp3`)은
+> ⚠️ 전체 PDF 94종(`pdf/songs/*.pdf` · `pdf/songs25/*.pdf`)과 완곡 MR 94곡(`mr/*.mp3` · `mr25/*.mp3`)은
 > `gayageum-scores/private-assets/` 로 옮겼습니다. 공개 호스팅에는 **이 `website/` 폴더만** 올리세요.
 > 백엔드·배포 절차는 `gayageum-scores/backend/README_DEPLOY.md` 를 보세요.
 

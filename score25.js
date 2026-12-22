@@ -12,51 +12,51 @@
   const TUNE_FLAT = { A: true, B: true, D: true, E: true }; // A♭장조 조표 플랫 4개
   // ---------- 피아노 MR 반주 (40곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10) ----------
   const MR_INFO = {
-    "blueming": { file: "mr/01-Blueming-MR.mp3", bpm: 106, bars: 78, dur: 180.9 },
-    "ort-cloud": { file: "mr/02-오르트구름-MR.mp3", bpm: 128, bars: 100, dur: 191.4 },
-    "event-horizon": { file: "mr/03-사건의지평선-MR.mp3", bpm: 98, bars: 89, dur: 222.4 },
-    "bam-pyeonji": { file: "mr/06-밤편지-MR.mp3", bpm: 76, bars: 71, dur: 229.4 },
-    "ijeoya-haneun-maeum": { file: "mr/08-잊어야한다는마음으로-MR.mp3", bpm: 70, bars: 64, dur: 224.9 },
-    "dambae-agassi": { file: "mr/01-담배가게아가씨-MR.mp3", bpm: 108, bars: 84, dur: 190.9 },
-    "eight": { file: "mr/03-에잇-MR.mp3", bpm: 117, bars: 101, dur: 211.2 },
-    "yeohaeng": { file: "mr/05-여행-MR.mp3", bpm: 128, bars: 101, dur: 193.2 },
-    "bomnal": { file: "mr/06-봄날-MR.mp3", bpm: 107, bars: 102, dur: 233.0 },
-    "noraebang-eseo": { file: "mr/09-노래방에서-MR.mp3", bpm: 104, bars: 101, dur: 237.4 },
-    "neoui-uimi": { file: "mr/11-너의의미-MR.mp3", bpm: 80, bars: 60, dur: 185.0 },
-    "sarangeul-haetda": { file: "mr/12-사랑을했다-MR.mp3", bpm: 118, bars: 90, dur: 187.1 },
-    "chohon": { file: "mr/13-초혼-MR.mp3", bpm: 74, bars: 61, dur: 203.1 },
-    "oppa-saenggak": { file: "mr/14-오빠생각-MR.mp3", bpm: 62, bars: 92, dur: 182.0 },
-    "hollo-arirang": { file: "mr/15-홀로아리랑-MR.mp3", bpm: 75, bars: 88, dur: 215.6 },
-    "eomjicheok": { file: "mr/16-엄지척-MR.mp3", bpm: 137, bars: 92, dur: 164.9 },
-    "pungnyeon": { file: "mr/17-풍년-MR.mp3", bpm: 120, bars: 84, dur: 172.0 },
-    "sijak": { file: "mr/09-시작-MR.mp3", bpm: 108, bars: 85, dur: 193.1 },
-    "heundeullineun-kkot": { file: "mr/02-흔들리는꽃들속에서-MR.mp3", bpm: 100, bars: 78, dur: 191.6 },
-    "neoege-nan": { file: "mr/20-너에게난나에게넌-MR.mp3", bpm: 74, bars: 60, dur: 199.8 },
-    "tianmimi": { file: "mr/21-첨밀밀-MR.mp3", bpm: 104, bars: 72, dur: 170.5 },
-    "han-page": { file: "mr/04-한페이지가될수있게-MR.mp3", bpm: 176, bars: 110, dur: 153.4 },
-    "beotkkot-ending": { file: "mr/05-벚꽃엔딩-MR.mp3", bpm: 114, bars: 108, dur: 231.5 },
-    "25-21": { file: "mr/07-스물다섯스물하나-MR.mp3", bpm: 78, bars: 68, dur: 214.3 },
-    "gobaek": { file: "mr/10-고백-MR.mp3", bpm: 80, bars: 72, dur: 221.0 },
-    "wing-wing": { file: "mr/04-위잉위잉-MR.mp3", bpm: 120, bars: 100, dur: 204.0 },
-    "oktapbang": { file: "mr/07-옥탑방-MR.mp3", bpm: 97, bars: 76, dur: 192.5 },
-    "deureotda-nwatda": { file: "mr/08-들었다놨다-MR.mp3", bpm: 93, bars: 80, dur: 211.0 },
-    "bami-gipeotne": { file: "mr/10-밤이깊었네-MR.mp3", bpm: 115, bars: 107, dur: 227.4 },
-    "yeosu-bambada": { file: "mr/30-여수밤바다-MR.mp3", bpm: 67, bars: 60, dur: 220.5 },
-    "amazing-grace": { file: "mr/31-나같은죄인살리신-MR.mp3", bpm: 84, bars: 78, dur: 171.3 },
-    "jesus-loves-me": { file: "mr/32-예수사랑하심은-MR.mp3", bpm: 96, bars: 68, dur: 174.5 },
-    "nearer-my-god": { file: "mr/33-내주를가까이하게함은-MR.mp3", bpm: 76, bars: 72, dur: 232.5 },
-    "how-great-thou-art": { file: "mr/34-주하나님지으신모든세계-MR.mp3", bpm: 76, bars: 72, dur: 232.5 },
-    "silent-night": { file: "mr/35-고요한밤거룩한밤-MR.mp3", bpm: 72, bars: 79, dur: 202.0 },
-    "born-to-be-loved": { file: "mr/36-당신은사랑받기위해태어난사람-MR.mp3", bpm: 72, bars: 64, dur: 218.7 },
-    "jacobs-blessing": { file: "mr/37-야곱의축복-MR.mp3", bpm: 72, bars: 68, dur: 232.0 },
-    "mission": { file: "mr/38-사명-MR.mp3", bpm: 86, bars: 70, dur: 200.1 },
-    "grace": { file: "mr/39-은혜-MR.mp3", bpm: 68, bars: 63, dur: 227.9 },
-    "hands-in-hands": { file: "mr/40-주의손에나의손을포개고-MR.mp3", bpm: 80, bars: 73, dur: 224.0 },
+    "blueming": { file: "mr/01-Blueming-MR.mp3", bpm: 106, bars: 78, dur: 183.2 },
+    "ort-cloud": { file: "mr/02-오르트구름-MR.mp3", bpm: 128, bars: 100, dur: 192.9 },
+    "event-horizon": { file: "mr/03-사건의지평선-MR.mp3", bpm: 98, bars: 89, dur: 224.8 },
+    "bam-pyeonji": { file: "mr/06-밤편지-MR.mp3", bpm: 76, bars: 71, dur: 232.5 },
+    "ijeoya-haneun-maeum": { file: "mr/08-잊어야한다는마음으로-MR.mp3", bpm: 70, bars: 64, dur: 228.0 },
+    "dambae-agassi": { file: "mr/01-담배가게아가씨-MR.mp3", bpm: 108, bars: 84, dur: 193.2 },
+    "eight": { file: "mr/03-에잇-MR.mp3", bpm: 117, bars: 101, dur: 212.8 },
+    "yeohaeng": { file: "mr/05-여행-MR.mp3", bpm: 128, bars: 101, dur: 194.8 },
+    "bomnal": { file: "mr/06-봄날-MR.mp3", bpm: 107, bars: 102, dur: 235.4 },
+    "noraebang-eseo": { file: "mr/09-노래방에서-MR.mp3", bpm: 104, bars: 101, dur: 239.7 },
+    "neoui-uimi": { file: "mr/11-너의의미-MR.mp3", bpm: 80, bars: 60, dur: 188.2 },
+    "sarangeul-haetda": { file: "mr/12-사랑을했다-MR.mp3", bpm: 118, bars: 90, dur: 188.6 },
+    "chohon": { file: "mr/13-초혼-MR.mp3", bpm: 74, bars: 61, dur: 206.2 },
+    "oppa-saenggak": { file: "mr/14-오빠생각-MR.mp3", bpm: 62, bars: 92, dur: 184.3 },
+    "hollo-arirang": { file: "mr/15-홀로아리랑-MR.mp3", bpm: 75, bars: 88, dur: 218.8 },
+    "eomjicheok": { file: "mr/16-엄지척-MR.mp3", bpm: 137, bars: 92, dur: 166.5 },
+    "pungnyeon": { file: "mr/17-풍년-MR.mp3", bpm: 120, bars: 84, dur: 173.6 },
+    "sijak": { file: "mr/09-시작-MR.mp3", bpm: 108, bars: 85, dur: 195.5 },
+    "heundeullineun-kkot": { file: "mr/02-흔들리는꽃들속에서-MR.mp3", bpm: 100, bars: 78, dur: 193.9 },
+    "neoege-nan": { file: "mr/20-너에게난나에게넌-MR.mp3", bpm: 74, bars: 60, dur: 203.0 },
+    "tianmimi": { file: "mr/21-첨밀밀-MR.mp3", bpm: 104, bars: 72, dur: 172.8 },
+    "han-page": { file: "mr/04-한페이지가될수있게-MR.mp3", bpm: 176, bars: 110, dur: 154.9 },
+    "beotkkot-ending": { file: "mr/05-벚꽃엔딩-MR.mp3", bpm: 114, bars: 108, dur: 233.8 },
+    "25-21": { file: "mr/07-스물다섯스물하나-MR.mp3", bpm: 78, bars: 68, dur: 217.5 },
+    "gobaek": { file: "mr/10-고백-MR.mp3", bpm: 80, bars: 72, dur: 224.2 },
+    "wing-wing": { file: "mr/04-위잉위잉-MR.mp3", bpm: 120, bars: 100, dur: 205.6 },
+    "oktapbang": { file: "mr/07-옥탑방-MR.mp3", bpm: 97, bars: 76, dur: 194.9 },
+    "deureotda-nwatda": { file: "mr/08-들었다놨다-MR.mp3", bpm: 93, bars: 80, dur: 213.4 },
+    "bami-gipeotne": { file: "mr/10-밤이깊었네-MR.mp3", bpm: 115, bars: 107, dur: 228.9 },
+    "yeosu-bambada": { file: "mr/30-여수밤바다-MR.mp3", bpm: 67, bars: 60, dur: 222.9 },
+    "amazing-grace": { file: "mr/31-나같은죄인살리신-MR.mp3", bpm: 84, bars: 78, dur: 174.4 },
+    "jesus-loves-me": { file: "mr/32-예수사랑하심은-MR.mp3", bpm: 96, bars: 68, dur: 176.8 },
+    "nearer-my-god": { file: "mr/33-내주를가까이하게함은-MR.mp3", bpm: 76, bars: 72, dur: 235.7 },
+    "how-great-thou-art": { file: "mr/34-주하나님지으신모든세계-MR.mp3", bpm: 76, bars: 72, dur: 235.7 },
+    "silent-night": { file: "mr/35-고요한밤거룩한밤-MR.mp3", bpm: 72, bars: 79, dur: 205.2 },
+    "born-to-be-loved": { file: "mr/36-당신은사랑받기위해태어난사람-MR.mp3", bpm: 72, bars: 64, dur: 221.8 },
+    "jacobs-blessing": { file: "mr/37-야곱의축복-MR.mp3", bpm: 72, bars: 68, dur: 235.2 },
+    "mission": { file: "mr/38-사명-MR.mp3", bpm: 86, bars: 70, dur: 203.3 },
+    "grace": { file: "mr/39-은혜-MR.mp3", bpm: 68, bars: 63, dur: 232.2 },
+    "hands-in-hands": { file: "mr/40-주의손에나의손을포개고-MR.mp3", bpm: 80, bars: 73, dur: 227.2 },
     // 보너스 4곡 (utlstudio.com 장르 구성 참고 · 퍼블릭 도메인)
-    "canon": { file: "mr/41-캐논변주곡-MR.mp3", bpm: 84, bars: 41, dur: 122.0 },
-    "ode-to-joy": { file: "mr/42-환희의송가-MR.mp3", bpm: 104, bars: 32, dur: 78.2 },
-    "jingle-bells": { file: "mr/43-징글벨-MR.mp3", bpm: 120, bars: 32, dur: 68.0 },
-    "happy-birthday": { file: "mr/44-생일축하송-MR.mp3", bpm: 108, bars: 18, dur: 33.7 }
+    "canon": { file: "mr/41-캐논변주곡-MR.mp3", bpm: 84, bars: 41, dur: 125.2 },
+    "ode-to-joy": { file: "mr/42-환희의송가-MR.mp3", bpm: 104, bars: 32, dur: 80.5 },
+    "jingle-bells": { file: "mr/43-징글벨-MR.mp3", bpm: 120, bars: 32, dur: 69.5 },
+    "happy-birthday": { file: "mr/44-생일축하송-MR.mp3", bpm: 108, bars: 18, dur: 36.0 }
   };
 
   // ---------- layout constants (SVG user units) ----------
@@ -71,7 +71,8 @@
   const STEM_LEN_BEAM = 3.5 * SP;
   const HEAD_HALF = 0.59;            // noteheadBlack/Half half width
   const MIN_GAP = 5.0 * SP;          // 한 줄 배치 시 인접 음표 중심 최소 간격
-  const NUM_FS = 8.0, LYRIC_FS = 8.8, TEMPO_FS = 8.2, BARNO_FS = 7.0;
+  const NUM_FS = 9.5, LYRIC_FS = 10.5, TEMPO_FS = 9.0, BARNO_FS = 8.0;
+  const MARK_BAND = 6.5, REH_BAND = 13.0;
   // 위 단(오른손): 높은음자리표 · 아래 단(왼손): 낮은음자리표
   // 조표 플랫 3개(E♭장조): B♭·E♭·A♭ / 플랫 4개(A♭장조): B♭·E♭·A♭·D♭
   // 높은음자리표 B4·E5·A4·D5 / 낮은음자리표 B2·E3·A2·D3 (앞에서부터 곡의 조표 개수만큼 사용)
@@ -466,10 +467,10 @@
 
     // text baselines — 가사가 있는 단(오른손 멜로디)만 가사 자리를 비운다
     const hasLyrics = notes.some(n => n.e.ly);
-    const numBase = topInk + 0.55 * sp + 1.2;
+    const numBase = topInk + 0.55 * sp + 1.2 + (evKey === "measures" ? MARK_BAND : 0);
     const lyricBase = bottomInk - 0.55 * sp - 0.84 * LYRIC_FS;
 
-    let topExt = numBase + 0.80 * BARNO_FS;   // 현 번호 줄이 없어 마디번호 높이만 확보
+    let topExt = numBase + (evKey === "measures" ? 0.80 * NUM_FS + 15.5 : 0.80 * BARNO_FS);
     let tempo = null;
     if (withTempo) {
       const m = String(song.tempo || "").match(/(\d+)/);
@@ -482,12 +483,12 @@
       };
       topExt = Math.max(topExt, oy + 2.752 * sp);
     }
-    const bottomExt = hasLyrics ? lyricBase - 0.14 * LYRIC_FS : lyricBase;
+    const bottomExt = hasLyrics ? lyricBase - 0.14 * LYRIC_FS - 1.08 * LYRIC_FS : lyricBase;
 
     return {
       song, barIndices, bounds, barLeft, clefX, keyX, keySteps, tsCenter,
       withTs, isLast, withTempo, measureNo,
-      baseStep, midStep, clefName, clefY, hasLyrics,
+      baseStep, midStep, clefName, clefY, hasLyrics, eventsKey: evKey,
       notes, rests, beams, sbeams, ties,
       numBase, lyricBase, tempo,
       topExt, bottomExt, bottomExtInk: bottomInk - 0.55 * sp, height: topExt - bottomExt
@@ -610,11 +611,11 @@
       .sort((a, b) => a.cx - b.cx);
     const lfs = new Map();
     const lwrap = new Map();
-    const LY_PAD = 1.4, LY_MIN_FS = 4.6;
+    const LY_PAD = 1.4, LY_MIN_FS = 7.0;
     for (const n of lyricNotes) {
       let fs = LYRIC_FS;
-      if (n.e.ly.length > 4) fs = 6.6;
-      else if (n.e.ly.length > 2) fs = 7.8;
+      if (n.e.ly.length > 4) fs = 8.3;
+      else if (n.e.ly.length > 2) fs = 9.4;
       lfs.set(n, fs);
     }
     const lyLinesOf = n => lwrap.get(n) || [n.e.ly];
@@ -709,6 +710,114 @@
         }
       });
     }
+    // ---- expression marks: 악센트·스타카토·페르미타·슬러·꾸밈음·롤·크레셴도 헤어핀 ----
+    (function () {
+      const markLine = (xa, ya, xb, yb, w) => stroke(xa, Y(ya), xb, Y(yb), w || 0.65, INK);
+      const byM = new Map();
+      for (const n of plan.notes) {
+        if (!byM.has(n.measure)) byM.set(n.measure, []);
+        byM.get(n.measure).push(n);
+      }
+      for (const arr of byM.values()) {
+        arr.sort((a, b) => a.cx - b.cx);
+        let i = 0;
+        while (i < arr.length) {
+          const a = arr[i];
+          if (a.e.slur_s) {
+            let j = i + 1;
+            while (j < arr.length && !arr[j].e.slur_e) j++;
+            if (j < arr.length) {
+              const b = arr[j];
+              const side = a.up ? 1 : -1;
+              const x1s = a.cx + 0.45 * sp, x2s = b.cx - 0.45 * sp;
+              if (x2s - x1s > 1.0 * sp) {
+                const y1s = a.y + side * 1.05 * sp, y2s = b.y + side * 1.05 * sp;
+                const arch = Math.min(1.15 * sp, Math.max(0.55 * sp, 0.22 * (x2s - x1s)));
+                const mx = (x1s + x2s) / 2;
+                out.push(`<path d="M ${f(x1s)} ${f(Y(y1s))} Q ${f(mx)} ${f(Y((y1s + y2s) / 2 + side * arch * 1.35))} ${f(x2s)} ${f(Y(y2s))}" fill="none" stroke="${INK}" stroke-width="0.65"/>`);
+              }
+              i = j;
+            }
+          }
+          i++;
+        }
+      }
+      for (const n of plan.notes) {
+        const e = n.e, cx = n.cx, ny = n.y;
+        if (e.acc) {
+          const wch = 0.55 * sp, hch = 0.60 * sp;
+          const yb0 = ny <= 4.0 * sp + 0.15 * sp ? 4.0 * sp + 5.1 : ny - 0.95 * sp;
+          out.push(`<polyline points="${f(cx - wch)},${f(Y(yb0))} ${f(cx)},${f(Y(yb0 - hch))} ${f(cx + wch)},${f(Y(yb0))}" fill="none" stroke="${INK}" stroke-width="0.78"/>`);
+        }
+        if (e.stac) {
+          const dy = n.up ? -1.0 * sp : 1.0 * sp, r = 0.19 * sp;
+          out.push(`<circle cx="${f(cx)}" cy="${f(Y(ny + dy))}" r="${f(r)}" fill="${INK}"/>`);
+        }
+        if (e.ferm) {
+          const rx = 0.78 * sp, ry = 0.60 * sp;
+          let by0, flip;
+          if (ny <= 4.0 * sp + 0.15 * sp) { by0 = 4.0 * sp + 4.9; flip = 1; }
+          else if (ny <= 5.15 * sp) { by0 = ny + 0.95 * sp; flip = 1; }
+          else { by0 = ny - 1.0 * sp; flip = -1; }
+          out.push(`<path d="M ${f(cx - rx)} ${f(Y(by0))} C ${f(cx - rx)} ${f(Y(by0 + flip * ry * 1.33))} ${f(cx + rx)} ${f(Y(by0 + flip * ry * 1.33))} ${f(cx + rx)} ${f(Y(by0))}" fill="none" stroke="${INK}" stroke-width="0.8"/>`);
+          out.push(`<circle cx="${f(cx)}" cy="${f(Y(by0 + flip * 0.28 * sp))}" r="${f(0.21 * sp)}" fill="${INK}"/>`);
+        }
+        if (e.roll) {
+          const x0z = cx - 0.95 * sp, ya = ny - 1.55 * sp, yb1 = ny + 1.55 * sp, amp = 0.24 * sp;
+          let prev = [x0z + amp, ya];
+          for (let k = 1; k <= 4; k++) {
+            const yy = ya + (yb1 - ya) * k / 4, xx = x0z + (k % 2 ? -amp : amp);
+            out.push(markLine(prev[0], prev[1], xx, yy, 0.55));
+            prev = [xx, yy];
+          }
+        }
+        if (e.grace) {
+          const prevN = plan.notes.filter(m => m.measure === n.measure && m.cx < cx);
+          const gap = prevN.length ? cx - Math.max(...prevN.map(m => m.cx)) : cx - (n.ml + 0.5 * sp);
+          if (gap >= 1.35 * sp) {
+            const spg = 0.62 * sp, xg = cx - 1.25 * sp;
+            const high = ny > 3.0 * sp, yg = high ? ny : ny + 1.05 * sp;
+            out.push(glyphStr("noteheadBlack", xg - 0.59 * spg, Y(yg), spg));
+            if (high) out.push(markLine(xg + 0.55 * spg, yg, xg + 0.55 * spg, yg + 2.0 * sp, 0.55));
+            else out.push(markLine(xg - 0.55 * spg, yg, xg - 0.55 * spg, yg - 2.0 * sp, 0.55));
+            if (high) out.push(`<path d="M ${f(xg + 0.35 * sp)} ${f(Y(yg + 0.55 * sp))} Q ${f((xg + cx) / 2)} ${f(Y(Math.max(yg, ny) + 1.35 * sp))} ${f(cx - 0.25 * sp)} ${f(Y(ny + 0.65 * sp))}" fill="none" stroke="${INK}" stroke-width="0.55"/>`);
+            else out.push(`<path d="M ${f(xg + 0.3 * sp)} ${f(Y(yg - 0.55 * sp))} Q ${f((xg + cx) / 2)} ${f(Y(yg + 0.85 * sp))} ${f(cx - 0.25 * sp)} ${f(Y(ny + 0.72 * sp))}" fill="none" stroke="${INK}" stroke-width="0.55"/>`);
+          }
+        }
+      }
+      // 크레셴도 헤어핀 — 주선율 단(eventsKey == "measures")에만
+      if ((plan.eventsKey || "measures") === "measures" && song.expr && song.expr.cresc) {
+        for (const pair of song.expr.cresc) {
+          const k0 = plan.barIndices.indexOf(pair[0]);
+          if (k0 < 0) continue;
+          const lastBar = plan.barIndices[plan.barIndices.length - 1];
+          const k1 = plan.barIndices.indexOf(Math.min(pair[1], lastBar));
+          if (k1 < 0) continue;
+          const x0h = plan.bounds[k0] + 1.0 * sp, x1h = plan.bounds[k1 + 1] - 1.0 * sp;
+          if (x1h - x0h <= 2.0 * sp) continue;
+          const yh = plan.bottomExt - 0.42 * sp, hh = 0.42 * sp;
+          out.push(markLine(x0h, yh, x1h, yh + hh, 0.6));
+          out.push(markLine(x0h, yh, x1h, yh - hh, 0.6));
+        }
+      }
+      // 리허설 레터 / 민요 섹션 라벨 — 주선율 단에만
+      if ((plan.eventsKey || "measures") === "measures" && song.rehearsal) {
+        const numTop = plan.numBase + Math.max(0.80 * NUM_FS, 0.80 * BARNO_FS);
+        for (const r of song.rehearsal) {
+          const ki = plan.barIndices.indexOf(r.bar);
+          if (ki < 0) continue;
+          const txt = String(r.label);
+          const isKo = /[^\x00-\x7F]/.test(txt);
+          const rfs = isKo ? 8.2 : 9.2;
+          const tw = textW(txt, rfs) + (isKo ? 7.5 : 9.0);
+          const bx0 = plan.bounds[ki] + 1.2, bx1 = bx0 + tw;
+          const by1 = numTop + 15.5, by0 = by1 - 12.2;
+          out.push(`<rect x="${f(bx0)}" y="${f(Y(by1))}" width="${f(tw)}" height="12.2" fill="none" stroke="#3f6b5a" stroke-width="0.75"/>`);
+          out.push(`<text x="${f((bx0 + bx1) / 2)}" y="${f(Y(by0 + 3.4))}" text-anchor="middle" font-family="${isKo ? FONT : "'Noto Serif KR',Georgia,serif"}" font-size="${f(rfs)}" font-weight="${isKo ? 600 : 700}" fill="#3f6b5a">${esc(txt)}</text>`);
+        }
+      }
+    })();
+
     return out.join("");
   }
 
