@@ -1005,8 +1005,8 @@
         <p class="ab-status" id="abStatus">A 지점은 반복 시작, B 지점은 반복 끝이에요.</p>
         <div class="player-foot">
           <p class="player-note">${locked
-            ? `🔒 미리듣기 ${prevSec}초만 재생됩니다. <b>결제 후 완곡 MR(${fmtTime(mr.dur)})이 잠금 해제</b>돼요. 첫 1마디는 우드블록 예비박이에요.`
-            : `첫 1마디는 우드블록 예비박이에요. 카운트에 맞춰 악보 1마디로 들어가세요.`}</p>
+            ? `🔒 미리듣기 ${prevSec}초만 재생됩니다. <b>결제 후 완곡 MR(${fmtTime(mr.dur)})이 잠금 해제</b>돼요. 첫 1마디는 차임 카운트인이에요.${instId === "25" ? " 가이드 선율(바이올린)이 오른손 멜로디를 안내해요." : ""}`
+            : `첫 1마디는 차임 카운트인이에요. 카운트에 맞춰 악보 1마디로 들어가세요.${instId === "25" ? " 가이드 선율(바이올린)이 오른손 멜로디를 안내해요." : ""}`}</p>
           <div class="player-links">${locked
             ? `<button class="text-link" type="button" data-need-pay="${esc(key)}">🔒 완곡 MR 내려받기 (결제 후)</button>`
             : `<a class="text-link" href="${esc(dlHref)}" download="${esc(mrDownloadName(instId, s))}">이 곡 MP3 내려받기</a>`}</div>
