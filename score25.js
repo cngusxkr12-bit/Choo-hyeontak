@@ -675,8 +675,8 @@
         const half = lyMaxW(a, fa) / 2 + lyMaxW(b, fb) / 2;
         if (half + 0.9 > gap) {
           const k = Math.max(0.4, (gap - 0.9) / half);
-          lfs.set(a, Math.max(3.6, fa * k));
-          lfs.set(b, Math.max(3.6, fb * k));
+          lfs.set(a, Math.max(6.2, fa * k));
+          lfs.set(b, Math.max(6.2, fb * k));
         }
       }
     }
