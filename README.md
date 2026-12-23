@@ -16,6 +16,7 @@ website/
 ├── score25.js · songs25.js                 25현 가야금 44곡 (E♭·A♭ 대보표 + 미리보기 16마디 잠금 모드)
 ├── bravura.js                              Bravura SMuFL 글리프 외곽선
 ├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치 · 앱 셸 서비스워커 · 아이콘 3종
+├── CNAME · robots.txt · sitemap.xml        커스텀 도메인(yageumstudio.com) · 검색엔진 크롤링·사이트맵
 ├── assets/favicon.svg                      파비콘
 ├── assets/fonts/                           MaruBuri(제목) · Pretendard Variable(본문) 자체 호스팅 웹폰트 + LICENSE.txt
 ├── assets/art/                             한지·수묵 일러스트 (hero-gayageum · hanji-bg-texture · studio-emblem, PNG + WebP)
@@ -85,7 +86,7 @@ python3 gayageum-scores/backend/local_server.py --port 8787
 
 ## 배포 방법 (정적 호스팅)
 
-1. **GitHub Pages**: `website/` 폴더 내용을 저장소에 올리고 `Settings → Pages → Deploy from a branch(main / root)`.
+1. **GitHub Pages**: `website/` 폴더 내용을 저장소에 올리고 `Settings → Pages → Deploy from a branch(main / root)`. 커스텀 도메인은 `https://yageumstudio.com/` (`CNAME` 파일) — apex A 레코드 4개(`185.199.108.153`~`.111.153`)와 `www` CNAME(`cngusxkr12-bit.github.io`)을 DNS에 둡니다.
 2. **Netlify**: [app.netlify.com/drop](https://app.netlify.com/drop)에 `website/` 폴더를 끌어다 놓기.
 3. **Vercel**: Output Directory를 `website` 로 설정.
 4. `config.js` 의 `apiBaseUrl` 을 배포한 Workers 주소로, `tossClientKey`·`mode` 를 실제 값으로 바꿔 주세요.
