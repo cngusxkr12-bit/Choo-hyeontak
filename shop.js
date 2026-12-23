@@ -332,9 +332,28 @@
   function genreBase(instId) {
     return instId === "25" ? keyFiltered25() : instOf(instId).songs.slice();
   }
+  // 목록 표시 순서 — 매일 새로 올라온 곡이 맨 위에 오도록 등록일(date) 내림차순.
+  // 같은 날짜 안에서는 데이터 원래 순서(곡 번호순)를 유지한다. (원본 배열·songNo·PDF 번호는 그대로)
+  const orderIndexCache = {};
+  function orderIndexMap(instId) {
+    if (!orderIndexCache[instId]) {
+      const m = new Map();
+      instOf(instId).songs.forEach((s, i) => m.set(s, i));
+      orderIndexCache[instId] = m;
+    }
+    return orderIndexCache[instId];
+  }
+  function sortByNewest(instId, list) {
+    const ord = orderIndexMap(instId);
+    return list.slice().sort((a, b) => {
+      const da = a.date || "", db = b.date || "";
+      if (da !== db) return da < db ? 1 : -1;
+      return (ord.get(a) || 0) - (ord.get(b) || 0);
+    });
+  }
   function songsInGenre(instId) {
     const g = state.genre[instId];
-    return genreBase(instId).filter(s => g === "all" || s.genre === g);
+    return sortByNewest(instId, genreBase(instId).filter(s => g === "all" || s.genre === g));
   }
   function haystack(instId, s) {
     const mr = mrOf(instId, s) ? "피아노 mr 반주 mp3" : "mr 없음";
