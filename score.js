@@ -4,7 +4,7 @@
   const G = window.GAYAGEUM_GLYPHS || {};
   const SONGS = (window.GAYAGEUM_SONGS || []).slice();
   const DONE_PREFIX = "gayageum_site_done_v1:";
-  // ---------- 피아노 MR 반주 (40곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10) ----------
+  // ---------- MR 반주 (전 60곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10 + 12/22 스튜디오 MR 10 + 12/23 스튜디오 MR 10) ----------
   const MR_INFO = {
     "blueming": { file: "mr/01-Blueming-MR.mp3", bpm: 106, bars: 78, dur: 183.2 },
     "ort-cloud": { file: "mr/02-오르트구름-MR.mp3", bpm: 128, bars: 100, dur: 192.9 },
@@ -56,7 +56,18 @@
     "geugeosmani-nae-sesang": { file: "mr/07-그것만이내세상-MR.mp3", bpm: 47, bars: 51, dur: 271.9, studio: true },
     "sarangeuro": { file: "mr/08-사랑으로-MR.mp3", bpm: 62, bars: 26, dur: 110.9, studio: true },
     "yeppeosseo": { file: "mr/09-예뻤어-MR.mp3", bpm: 84, bars: 34, dur: 105.2, studio: true },
-    "jujeohaneun-yeondul": { file: "mr/10-주저하는연인들을위해-MR.mp3", bpm: 72, bars: 54, dur: 188.5, studio: true }
+    "jujeohaneun-yeondul": { file: "mr/10-주저하는연인들을위해-MR.mp3", bpm: 72, bars: 54, dur: 188.5, studio: true },
+    // 2026-12-23 신규 10곡 — 야금야금 Studio MR v4 (차임 카운트인·-14 LUFS·48kHz 320k 매스터의 320k 유료·128k 20초 미리듣기)
+    "keuriseumaseunikka": { file: "mr/01-크리스마스니까-MR.mp3", bpm: 75, bars: 44, dur: 149.9, studio: true },
+    "naneun-banditbul": { file: "mr/02-나는반딧불-MR.mp3", bpm: 77, bars: 45, dur: 149.3, studio: true },
+    "oraedoen-norae": { file: "mr/03-오래된노래-MR.mp3", bpm: 72, bars: 31, dur: 112.6, studio: true },
+    "ditto": { file: "mr/04-Ditto-MR.mp3", bpm: 134, bars: 52, dur: 98.4, studio: true },
+    "biwa-dangsin": { file: "mr/05-비와당신-MR.mp3", bpm: 82, bars: 52, dur: 161.0, studio: true },
+    "butter-fly": { file: "mr/06-Butter-Fly-MR.mp3", bpm: 165, bars: 46, dur: 71.9, studio: true },
+    "hi-bully": { file: "mr/07-HiBully-MR.mp3", bpm: 99, bars: 38, dur: 99.0, studio: true },
+    "far-away": { file: "mr/08-Faraway-MR.mp3", bpm: 122, bars: 36, dur: 76.3, studio: true },
+    "aengkol-yocheong-geumji": { file: "mr/09-앵콜요청금지-MR.mp3", bpm: 124, bars: 45, dur: 92.5, studio: true },
+    "naneun-nabi": { file: "mr/10-나는나비-MR.mp3", bpm: 128, bars: 45, dur: 89.8, studio: true }
   };
 
   // ---------- layout constants (SVG user units) ----------
