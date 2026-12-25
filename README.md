@@ -12,19 +12,19 @@ website/
 ├── index.html                              한지·먹색·단청주홍 상점 홈 · 상세 · 장바구니 드로어 · 결제 4단계 · 마이페이지 · 문의서 · PWA 안내
 ├── config.js                               ★ PAYMENT_CONFIG — previewOnly · apiBaseUrl · mode · tossClientKey
 ├── shop.js                                 상점 동작 · 결제 4단계 흐름 · 구매 토큰 · 미리보기 잠금 · MR 플레이어 · 라우팅 · PWA
-├── score.js · songs.js                     12현 가야금 60곡 (Bravura SVG 렌더러 + 미리보기 12마디 잠금 모드)
-├── score25.js · songs25.js                 25현 가야금 44곡 (E♭·A♭ 대보표 + 미리보기 16마디 잠금 모드)
+├── score.js · songs.js                     12현 가야금 80곡 (Bravura SVG 렌더러 + 미리보기 12마디 잠금 모드)
+├── score25.js · songs25.js                 25현 가야금 64곡 (E♭·A♭ 대보표 + 미리보기 12마디 잠금 모드)
 ├── bravura.js                              Bravura SMuFL 글리프 외곽선
 ├── manifest.webmanifest · sw.js · icons/   PWA 앱 설치 · 앱 셸 서비스워커 · 아이콘 3종
 ├── CNAME · robots.txt · sitemap.xml        커스텀 도메인(yageumstudio.com) · 검색엔진 크롤링·사이트맵
 ├── assets/favicon.svg                      파비콘
 ├── assets/fonts/                           MaruBuri(제목) · Pretendard Variable(본문) 자체 호스팅 웹폰트 + LICENSE.txt
 ├── assets/art/                             한지·수묵 일러스트 (hero-gayageum · hanji-bg-texture · studio-emblem, PNG + WebP)
-├── mr-preview/    (60종)  12현 피아노 MR 20초 미리듣기 MP3 (앞 20초 + 끝 2초 페이드아웃)
-└── mr25-preview/  (44종)  25현 피아노 MR 20초 미리듣기 MP3
+├── mr-preview/    (80종)  12현 피아노 MR 20초 미리듣기 MP3 (앞 20초 + 끝 2초 페이드아웃)
+└── mr25-preview/  (64종)  25현 피아노 MR 20초 미리듣기 MP3
 ```
 
-> ⚠️ 전체 PDF 104종(`pdf/songs/*.pdf` · `pdf/songs25/*.pdf`)과 완곡 MR 104곡(`mr/*.mp3` · `mr25/*.mp3`)은
+> ⚠️ 전체 PDF 144종(`pdf/songs/*.pdf` · `pdf/songs25/*.pdf`)과 완곡 MR 144곡(`mr/*.mp3` · `mr25/*.mp3`)은
 > `gayageum-scores/private-assets/` 로 옮겼습니다. 공개 호스팅에는 **이 `website/` 폴더만** 올리세요.
 > 백엔드·배포 절차는 `gayageum-scores/backend/README_DEPLOY.md` 를 보세요.
 
@@ -38,7 +38,7 @@ website/
 
 ## 주요 기능
 
-- **악기 전환 탭**: `12현 가야금 (60)` / `25현 가야금 (44)`. 곡 카드·상세에 **NEW 뱃지 + 업로드 날짜**(`date` 필드, 악기별 가장 최근 날짜 곡) 표시. 목록은 **등록일 최신순**(`date` 내림차순, 같은 날짜는 곡 번호순)으로 정렬되어 새로 올라온 곡이 맨 위에 보입니다.
+- **악기 전환 탭**: `12현 가야금 (80)` / `25현 가야금 (64)`. 곡 카드·상세에 **NEW 뱃지 + 업로드 날짜**(`date` 필드, 악기별 가장 최근 날짜 곡) 표시. 목록은 **등록일 최신순**(`date` 내림차순, 같은 날짜는 곡 번호순)으로 정렬되어 새로 올라온 곡이 맨 위에 보입니다.
 - **곡별 판매 + 미리보기 잠금** (`config.js → PAYMENT_CONFIG.previewOnly: true`):
   - 미결제 곡은 오선보 **앞 12마디**만 선명하게 보여주고 그 아래 블러 + 잠금 배너
     (“결제 후 전체 악보·PDF·완곡 MR이 열립니다”).

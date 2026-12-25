@@ -2,7 +2,7 @@
 // 가벼운 앱 셸(HTML·JS·매니페스트·아이콘)만 캐시한다.
 // MP3/PDF(대용량)와 songs.js 는 절대 캐시하지 않고 네트워크로 바로 보낸다.
 const CACHE_PREFIX = "yageum-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v13";
+const CACHE_NAME = CACHE_PREFIX + "v14";
 
 // 서비스워커 위치(= 사이트 스코프 루트, https://yageumstudio.com/) 기준 상대 경로
 const SHELL_FILES = [

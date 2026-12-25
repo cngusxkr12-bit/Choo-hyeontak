@@ -59,6 +59,34 @@
     "happy-birthday": { file: "mr/44-생일축하송-MR.mp3", bpm: 108, bars: 18, dur: 36.0 }
   };
 
+  /* 2026-12-24 신곡 10곡 (No.45~54) MR 반주 — 25현 신곡 10곡 MR */
+  Object.assign(MR_INFO, {
+    "love-dive": { file: "mr/45-LOVEDIVE-MR.mp3", bpm: 118, bars: 72, dur: 152.0 },
+    "dynamite": { file: "mr/46-Dynamite-MR.mp3", bpm: 114, bars: 76, dur: 165.7 },
+    "oneul-man-i-love-you": { file: "mr/47-오늘만ILOVEYOU-MR.mp3", bpm: 136, bars: 70, dur: 128.8 },
+    "love-attack": { file: "mr/48-LOVEATTACK-MR.mp3", bpm: 112, bars: 52, dur: 117.1 },
+    "soda-pop": { file: "mr/49-SodaPop-MR.mp3", bpm: 126, bars: 76, dur: 150.2 },
+    "aloha": { file: "mr/50-아로하-MR.mp3", bpm: 100, bars: 72, dur: 182.2 },
+    "arirang": { file: "mr/51-아리랑-MR.mp3", bpm: 80, bars: 48, dur: 172.3 },
+    "doraji-taryeong": { file: "mr/52-도라지타령-MR.mp3", bpm: 108, bars: 40, dur: 71.9 },
+    "cham-areumdawoora": { file: "mr/53-참아름다워라-MR.mp3", bpm: 88, bars: 44, dur: 129.7 },
+    "great-is-thy-faithfulness": { file: "mr/54-오신실하신주-MR.mp3", bpm: 84, bars: 70, dur: 159.1 }
+  });
+
+  /* 2026-12-25 신곡 10곡 (No.55~64) MR 반주 — 25현 신곡 10곡 MR */
+  Object.assign(MR_INFO, {
+    "miryang-arirang": { file: "mr/55-밀양아리랑-MR.mp3", bpm: 96, bars: 40, dur: 122.3 },
+    "saeya-saeya-parangsaeya": { file: "mr/56-새야새야파랑새야-MR.mp3", bpm: 84, bars: 36, dur: 86.2 },
+    "apt": { file: "mr/57-APT-MR.mp3", bpm: 148, bars: 60, dur: 102.5 },
+    "magnetic": { file: "mr/58-Magnetic-MR.mp3", bpm: 130, bars: 52, dur: 101.4 },
+    "happy": { file: "mr/59-HAPPY-MR.mp3", bpm: 152, bars: 44, dur: 74.6 },
+    "golden": { file: "mr/60-Golden-MR.mp3", bpm: 124, bars: 44, dur: 90.6 },
+    "to-reach-you": { file: "mr/61-너에게닿기를-MR.mp3", bpm: 126, bars: 43, dur: 87.4 },
+    "sonagi": { file: "mr/62-소나기-MR.mp3", bpm: 70, bars: 43, dur: 157.8 },
+    "joy-to-the-world": { file: "mr/63-기쁘다구주오셨네-MR.mp3", bpm: 96, bars: 50, dur: 70.7 },
+    "the-first-noel": { file: "mr/64-저들밖에한밤중에-MR.mp3", bpm: 92, bars: 60, dur: 126.3 }
+  });
+
   // ---------- layout constants (SVG user units) ----------
   const VBW = 489;
   const X0 = 8, X1 = VBW - 8;

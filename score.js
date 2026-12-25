@@ -4,7 +4,7 @@
   const G = window.GAYAGEUM_GLYPHS || {};
   const SONGS = (window.GAYAGEUM_SONGS || []).slice();
   const DONE_PREFIX = "gayageum_site_done_v1:";
-  // ---------- MR 반주 (전 60곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10 + 12/22 스튜디오 MR 10 + 12/23 스튜디오 MR 10) ----------
+  // ---------- MR 반주 (전 80곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10 + 12/22 스튜디오 MR 10 + 12/23 스튜디오 MR 10) ----------
   const MR_INFO = {
     "blueming": { file: "mr/01-Blueming-MR.mp3", bpm: 106, bars: 78, dur: 183.2 },
     "ort-cloud": { file: "mr/02-오르트구름-MR.mp3", bpm: 128, bars: 100, dur: 192.9 },
@@ -67,7 +67,29 @@
     "hi-bully": { file: "mr/07-HiBully-MR.mp3", bpm: 99, bars: 38, dur: 99.0, studio: true },
     "far-away": { file: "mr/08-Faraway-MR.mp3", bpm: 122, bars: 36, dur: 76.3, studio: true },
     "aengkol-yocheong-geumji": { file: "mr/09-앵콜요청금지-MR.mp3", bpm: 124, bars: 45, dur: 92.5, studio: true },
-    "naneun-nabi": { file: "mr/10-나는나비-MR.mp3", bpm: 128, bars: 45, dur: 89.8, studio: true }
+    "naneun-nabi": { file: "mr/10-나는나비-MR.mp3", bpm: 128, bars: 45, dur: 89.8, studio: true },
+
+    // 2026-12-24·25 신규 20곡 — 야금야금 Studio MR v5 (차임 카운트인·-14 LUFS·48kHz 320k 마스터)
+    "love-dive": { file: "mr/01-LOVEDIVE-MR.mp3", bpm: 118, bars: 52, dur: 111.5, studio: true },
+    "dynamite": { file: "mr/02-Dynamite-MR.mp3", bpm: 114, bars: 44, dur: 98.5, studio: true },
+    "oneul-only-i-love-you": { file: "mr/03-오늘만ILOVEYOU-MR.mp3", bpm: 136, bars: 40, dur: 75.9, studio: true },
+    "love-attack": { file: "mr/04-LOVEATTACK-MR.mp3", bpm: 112, bars: 48, dur: 108.8, studio: true },
+    "first-snow-exo": { file: "mr/05-첫눈-MR.mp3", bpm: 83, bars: 48, dur: 148.2, studio: true },
+    "every-moment-of-you": { file: "mr/06-너의모든순간-MR.mp3", bpm: 82, bars: 50, dur: 155.8, studio: true },
+    "akmu-heartbreak": { file: "mr/07-어떻게이별까지사랑하겠어-MR.mp3", bpm: 65, bars: 42, dur: 165.3, studio: true },
+    "sarang-inga-bwa": { file: "mr/08-사랑인가봐-MR.mp3", bpm: 85, bars: 44, dur: 133.6, studio: true },
+    "sonagi": { file: "mr/09-소나기-MR.mp3", bpm: 67, bars: 44, dur: 167.7, studio: true },
+    "first-snow-go": { file: "mr/10-첫눈처럼너에게가겠다-MR.mp3", bpm: 67, bars: 40, dur: 153.4, studio: true },
+    "jingle-bells": { file: "mr/01-징글벨-MR.mp3", bpm: 120, bars: 52, dur: 110.0, studio: true },
+    "changbak-outside": { file: "mr/02-창밖을보라-MR.mp3", bpm: 126, bars: 48, dur: 97.3, studio: true },
+    "merry-christmas-in-advance": { file: "mr/03-미리메리크리스마스-MR.mp3", bpm: 122, bars: 48, dur: 100.2, studio: true },
+    "apt": { file: "mr/04-APT-MR.mp3", bpm: 149, bars: 48, dur: 82.5, studio: true },
+    "happy-day6": { file: "mr/05-HAPPY-MR.mp3", bpm: 160, bars: 60, dur: 95.2, studio: true },
+    "to-reach-you-10cm": { file: "mr/06-너에게닿기를-MR.mp3", bpm: 126, bars: 56, dur: 112.3, studio: true },
+    "every-day-every-moment": { file: "mr/07-모든날모든순간-MR.mp3", bpm: 67, bars: 56, dur: 210.7, studio: true },
+    "oreumakgil-uphill": { file: "mr/08-오르막길-MR.mp3", bpm: 66, bars: 60, dur: 228.4, studio: true },
+    "inyeon-fate": { file: "mr/09-인연-MR.mp3", bpm: 70, bars: 64, dur: 229.4, studio: true },
+    "wind-blowing-place": { file: "mr/10-바람이불어오는곳-MR.mp3", bpm: 96, bars: 60, dur: 157.8, studio: true }
   };
 
   // ---------- layout constants (SVG user units) ----------
