@@ -4,7 +4,7 @@
   const G = window.GAYAGEUM_GLYPHS || {};
   const SONGS = (window.GAYAGEUM_SONGS || []).slice();
   const DONE_PREFIX = "gayageum_site_done_v1:";
-  // ---------- MR 반주 (전 80곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10 + 12/22 스튜디오 MR 10 + 12/23 스튜디오 MR 10) ----------
+  // ---------- MR 반주 (전 110곡 완곡: 가요·OST·밴드 20 + 12/19 단선율 10 + 찬송가·CCM 10 + 12/22~12/28 스튜디오 MR 70) ----------
   const MR_INFO = {
     "blueming": { file: "mr/01-Blueming-MR.mp3", bpm: 106, bars: 78, dur: 183.2 },
     "ort-cloud": { file: "mr/02-오르트구름-MR.mp3", bpm: 128, bars: 100, dur: 192.9 },
@@ -89,7 +89,39 @@
     "every-day-every-moment": { file: "mr/07-모든날모든순간-MR.mp3", bpm: 67, bars: 56, dur: 210.7, studio: true },
     "oreumakgil-uphill": { file: "mr/08-오르막길-MR.mp3", bpm: 66, bars: 60, dur: 228.4, studio: true },
     "inyeon-fate": { file: "mr/09-인연-MR.mp3", bpm: 70, bars: 64, dur: 229.4, studio: true },
-    "wind-blowing-place": { file: "mr/10-바람이불어오는곳-MR.mp3", bpm: 96, bars: 60, dur: 157.8, studio: true }
+    "wind-blowing-place": { file: "mr/10-바람이불어오는곳-MR.mp3", bpm: 96, bars: 60, dur: 157.8, studio: true },
+
+    // 2026-12-26·27·28 신규 30곡 — 야금야금 Studio MR v5 (차임 카운트인·-14 LUFS·48kHz 320k 마스터)
+    "magnetic-illit": { file: "mr/01-Magnetic-MR.mp3", bpm: 131, bars: 56, dur: 108.1, studio: true },
+    "super-shy-newjeans": { file: "mr/02-SuperShy-MR.mp3", bpm: 150, bars: 52, dur: 88.3, studio: true },
+    "butter-bts": { file: "mr/03-Butter-MR.mp3", bpm: 110, bars: 48, dur: 110.6, studio: true },
+    "chwijung-gobaek-kimminseok": { file: "mr/04-취중고백-MR.mp3", bpm: 61, bars: 51, dur: 211.1, studio: true },
+    "bam-yanggaeng-bibi": { file: "mr/05-밤양갱-MR.mp3", bpm: 88.5, bars: 62, dur: 134.7, studio: true },
+    "geudaeman-isseumyeon-nerdconnection": { file: "mr/06-그대만있다면-MR.mp3", bpm: 69, bars: 53, dur: 194.4, studio: true },
+    "neoreul-manna-paulkim": { file: "mr/07-너를만나-MR.mp3", bpm: 72, bars: 44, dur: 156.6, studio: true },
+    "yeoubi-leesunhee": { file: "mr/08-여우비-MR.mp3", bpm: 70, bars: 69, dur: 186.8, studio: true },
+    "heejae-sungsky": { file: "mr/09-희재-MR.mp3", bpm: 60, bars: 58, dur: 242.6, studio: true },
+    "bulgeun-noeul-bigbang": { file: "mr/10-붉은노을-MR.mp3", bpm: 125, bars: 49, dur: 99.8, studio: true },
+    "golden-huntrx": { file: "mr/01-Golden-MR.mp3", bpm: 125, bars: 79, dur: 157.4, studio: true },
+    "hype-boy-newjeans": { file: "mr/02-HypeBoy-MR.mp3", bpm: 100, bars: 77, dur: 193.8, studio: true },
+    "seven-jungkook": { file: "mr/03-Seven-MR.mp3", bpm: 125, bars: 85, dur: 168.7, studio: true },
+    "episode-leemujin": { file: "mr/04-에피소드-MR.mp3", bpm: 118, bars: 65, dur: 138.1, studio: true },
+    "love-always-runs-away-lim": { file: "mr/05-사랑은늘도망가-MR.mp3", bpm: 66, bars: 60, dur: 228.4, studio: true },
+    "gradation-10cm": { file: "mr/06-그라데이션-MR.mp3", bpm: 104, bars: 77, dur: 186.6, studio: true },
+    "bogo-sipda-kimbeomsu": { file: "mr/07-보고싶다-MR.mp3", bpm: 64, bars: 56, dur: 220.3, studio: true },
+    "insa-bumjin": { file: "mr/08-인사-MR.mp3", bpm: 73, bars: 52, dur: 180.8, studio: true },
+    "your-number-annyeong": { file: "mr/09-너의번호를누르고-MR.mp3", bpm: 68, bars: 57, dur: 211.3, studio: true },
+    "airplane-turtles": { file: "mr/10-비행기-MR.mp3", bpm: 120, bars: 78, dur: 161.7, studio: true },
+    "supernova-aespa": { file: "mr/01-Supernova-MR.mp3", bpm: 120, bars: 72, dur: 149.8, studio: true },
+    "gomin-jungdok-qwer": { file: "mr/02-고민중독-MR.mp3", bpm: 176, bars: 63, dur: 91.0, studio: true },
+    "heeojija-malhaeyo-parkjaejung": { file: "mr/03-헤어지자말해요-MR.mp3", bpm: 68, bars: 72, dur: 264.2, studio: true },
+    "eunggeupsil-izi": { file: "mr/04-응급실-MR.mp3", bpm: 72, bars: 51, dur: 179.9, studio: true },
+    "geowi-kkum-insooni": { file: "mr/05-거위의꿈-MR.mp3", bpm: 68, bars: 60, dur: 221.8, studio: true },
+    "geokjeong-marayo-geudae-leejeok": { file: "mr/06-걱정말아요그대-MR.mp3", bpm: 68, bars: 45, dur: 168.9, studio: true },
+    "soju-hanjan-limchangjung": { file: "mr/07-소주한잔-MR.mp3", bpm: 75, bars: 60, dur: 201.8, studio: true },
+    "joheun-nal-iu": { file: "mr/08-좋은날-MR.mp3", bpm: 128, bars: 67, dur: 131.2, studio: true },
+    "eoreun-sondia": { file: "mr/09-어른-MR.mp3", bpm: 61, bars: 61, dur: 250.7, studio: true },
+    "ijen-geuraesseumyeon-joyongpil": { file: "mr/10-이젠그랬으면좋겠네-MR.mp3", bpm: 67, bars: 61, dur: 228.6, studio: true }
   };
 
   // ---------- layout constants (SVG user units) ----------

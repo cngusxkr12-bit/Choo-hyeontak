@@ -87,6 +87,49 @@
     "the-first-noel": { file: "mr/64-저들밖에한밤중에-MR.mp3", bpm: 92, bars: 60, dur: 126.3 }
   });
 
+/* 2026-12-26 신곡 10곡 (No.65~74) MR 반주 — 25현 신곡 10곡 MR */
+  Object.assign(MR_INFO, {
+    "jindo-arirang": { file: "mr/65-진도아리랑-MR.mp3", bpm: 96, bars: 40, dur: 122.3 },
+    "gunbam-taryeong": { file: "mr/66-군밤타령-MR.mp3", bpm: 108, bars: 29, dur: 70.2 },
+    "super-shy": { file: "mr/67-SuperShy-MR.mp3", bpm: 152, bars: 34, dur: 58.8 },
+    "butter": { file: "mr/68-Butter-MR.mp3", bpm: 110, bars: 48, dur: 110.5 },
+    "first-snow-exo": { file: "mr/69-첫눈-MR.mp3", bpm: 83, bars: 48, dur: 148.4 },
+    "fox-rain": { file: "mr/70-여우비-MR.mp3", bpm: 74, bars: 40, dur: 139.9 },
+    "every-moment-of-you": { file: "mr/71-너의모든순간-MR.mp3", bpm: 82, bars: 50, dur: 156.2 },
+    "inyeon-fate": { file: "mr/72-인연-MR.mp3", bpm: 70, bars: 64, dur: 229.8 },
+    "leaning-on-the-everlasting-arms": { file: "mr/73-주의친절한팔에안기세-MR.mp3", bpm: 96, bars: 72, dur: 189.4 },
+    "until-now-grace": { file: "mr/74-지금까지지내온것-MR.mp3", bpm: 72, bars: 48, dur: 129.4 }
+  });
+
+  /* 2026-12-27 신곡 10곡 (No.75~84) MR 반주 — 25현 신규 10곡 MR */
+  Object.assign(MR_INFO, {
+    "gangwon-arirang": { file: "mr/75-강원도아리랑-MR.mp3", bpm: 102, bars: 28, dur: 92.2 },
+    "baetnorae": { file: "mr/76-뱃노래-MR.mp3", bpm: 72, bars: 23, dur: 87.0 },
+    "seven-jungkook": { file: "mr/77-Seven-MR.mp3", bpm: 125, bars: 36, dur: 74.6 },
+    "ditto": { file: "mr/78-Ditto-MR.mp3", bpm: 134, bars: 52, dur: 98.5 },
+    "bam-yanggaeng": { file: "mr/79-밤양갱-MR.mp3", bpm: 59, bars: 62, dur: 135.1 },
+    "first-snow-go": { file: "mr/80-첫눈처럼너에게가겠다-MR.mp3", bpm: 67, bars: 40, dur: 153.8 },
+    "sarang-inga-bwa": { file: "mr/81-사랑인가봐-MR.mp3", bpm: 85, bars: 44, dur: 134.0 },
+    "every-day-every-moment": { file: "mr/82-모든날모든순간-MR.mp3", bpm: 67, bars: 56, dur: 211.1 },
+    "great-love-of-god": { file: "mr/83-그크신하나님의사랑-MR.mp3", bpm: 88, bars: 79, dur: 170.6 },
+    "jesus-my-savior": { file: "mr/84-예수를나의구주삼고-MR.mp3", bpm: 72, bars: 55, dur: 146.9 }
+  });
+
+  /* 2026-12-28 신곡 10곡 (No.85~94) MR 반주 — 25현 신규 10곡 MR */
+  Object.assign(MR_INFO, {
+    "nilrirya": { file: "mr/85-늴리리야-MR.mp3", bpm: 80, bars: 21, dur: 73.0 },
+    "han-obaengnyeon": { file: "mr/86-한오백년-MR.mp3", bpm: 66, bars: 24, dur: 97.9 },
+    "hype-boy": { file: "mr/87-HypeBoy-MR.mp3", bpm: 100, bars: 77, dur: 194.2 },
+    "episode": { file: "mr/88-에피소드-MR.mp3", bpm: 118, bars: 65, dur: 137.8 },
+    "chwijung-gobaek": { file: "mr/89-취중고백-MR.mp3", bpm: 61, bars: 51, dur: 211.5 },
+    "love-always-runs-away": { file: "mr/90-사랑은늘도망가-MR.mp3", bpm: 66, bars: 60, dur: 228.8 },
+    "heejae": { file: "mr/91-희재-MR.mp3", bpm: 60, bars: 58, dur: 242.9 },
+    "butter-fly": { file: "mr/92-ButterFly-MR.mp3", bpm: 165, bars: 46, dur: 71.9 },
+    "where-jesus-is": { file: "mr/93-내영혼이은총입어-MR.mp3", bpm: 84, bars: 52, dur: 120.5 },
+    "rose-of-sharon": { file: "mr/94-샤론의꽃예수-MR.mp3", bpm: 84, bars: 100, dur: 223.4 }
+  });
+
+
   // ---------- layout constants (SVG user units) ----------
   const VBW = 489;
   const X0 = 8, X1 = VBW - 8;
