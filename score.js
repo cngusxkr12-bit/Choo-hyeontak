@@ -174,14 +174,26 @@
   }
 
   // ---------- system grouping ----------
-  function clefLayout(withTs) {
+  function tsHalfWidthSp(meter) {
+    // 박자표 분자(여러 자리 가능)·분모 중 넓은 쪽의 절반 폭. 4/4 = 0.86sp (기존 배치 기준)
+    const parts = String(meter || "4/4").split("/");
+    const w = s => String(s || "").split("").reduce((a, ch) => {
+      const g = G["timeSig" + ch];
+      return a + (g ? (g.bbox[2] - g.bbox[0]) : 0);
+    }, 0);
+    return Math.max(w(parts[0]), w(parts[1])) / 2;
+  }
+
+  function clefLayout(withTs, meter) {
     const sp = SP;
     const clefW = 2.684 * sp;
     const clefX = X0 + 2.0;
     let tsCenter = null, barLeft;
     if (withTs) {
-      tsCenter = clefX + clefW + 0.45 * sp + 0.86 * sp;
-      barLeft = tsCenter + 0.86 * sp + 0.9 * sp;
+      // 12/8처럼 두 자리 분자는 기존 중심(0.86sp)보다 넓어 음자리표와 겹치므로 그만큼 뒤로 민다
+      const extra = Math.max(0, tsHalfWidthSp(meter) - 0.86) * sp;
+      tsCenter = clefX + clefW + 0.45 * sp + 0.86 * sp + extra;
+      barLeft = tsCenter + 0.86 * sp + 0.9 * sp + extra;
     } else {
       barLeft = clefX + clefW + 1.4 * sp;
     }
@@ -221,7 +233,7 @@
   // 2중주일 때는 두 단의 음표 밀도를 모두 검사한다
   function minGapRatio(song, barIndices, withTs) {
     const sp = SP;
-    const lay = clefLayout(withTs);
+    const lay = clefLayout(withTs, song.meter);
     const bounds = measureBounds(song, barIndices, lay.barLeft);
     const beats = song.beats;
     const pad = (song.measures2 ? DUET_PAD_SP : 1.85) * sp;
@@ -301,7 +313,7 @@
   function planSystem(song, barIndices, withTs, isLast, withTempo, measureNo, eventsKey, boundsOverride) {
     const sp = SP;
     const beats = song.beats;
-    const lay = clefLayout(withTs);
+    const lay = clefLayout(withTs, song.meter);
     const clefX = lay.clefX, clefW = lay.clefW, tsCenter = lay.tsCenter, barLeft = lay.barLeft;
     const bounds = boundsOverride || measureBounds(song, barIndices, barLeft);
     const evKey = eventsKey || "measures";
@@ -972,7 +984,7 @@
     let mNo = 1;
     groups.forEach((g, gi) => {
       const withTs = gi === 0;
-      const lay = clefLayout(withTs);
+      const lay = clefLayout(withTs, song.meter);
       const bounds = measureBounds(song, g, lay.barLeft);
       const isLast = gi === groups.length - 1 && !truncated;
       const p1 = planSystem(song, g, withTs, isLast, gi === 0, mNo, "measures", bounds);

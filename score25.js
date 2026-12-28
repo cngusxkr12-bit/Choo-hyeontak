@@ -193,7 +193,17 @@
   }
 
   // ---------- system grouping ----------
-  function clefLayout(withTs, nFlats) {
+  function tsHalfWidthSp(meter) {
+    // 박자표 분자(여러 자리 가능)·분모 중 넓은 쪽의 절반 폭. 4/4 = 0.86sp (기존 배치 기준)
+    const parts = String(meter || "4/4").split("/");
+    const w = s => String(s || "").split("").reduce((a, ch) => {
+      const g = G["timeSig" + ch];
+      return a + (g ? (g.bbox[2] - g.bbox[0]) : 0);
+    }, 0);
+    return Math.max(w(parts[0]), w(parts[1])) / 2;
+  }
+
+  function clefLayout(withTs, nFlats, meter) {
     const sp = SP;
     const nf = nFlats || 4;
     const clefW = 2.684 * sp;
@@ -204,8 +214,10 @@
     const keyEnd = keyX + keyW;
     let tsCenter = null, barLeft;
     if (withTs) {
-      tsCenter = keyEnd + KEY_GAP_AFTER_TS * sp + 0.86 * sp;
-      barLeft = tsCenter + 0.86 * sp + 0.9 * sp;
+      // 10/8·12/8처럼 두 자리 분자는 기존 중심(0.86sp)보다 넓어 마지막 플랫과 겹치므로 그만큼 뒤로 민다
+      const extra = Math.max(0, tsHalfWidthSp(meter) - 0.86) * sp;
+      tsCenter = keyEnd + KEY_GAP_AFTER_TS * sp + 0.86 * sp + extra;
+      barLeft = tsCenter + 0.86 * sp + 0.9 * sp + extra;
     } else {
       barLeft = keyEnd + KEY_GAP_AFTER * sp;
     }
@@ -245,7 +257,7 @@
   // 두 단(오른손 멜로디 + 왼손 반주)의 음표 밀도를 모두 검사한다
   function minGapRatio(song, barIndices, withTs, lhKey) {
     const sp = SP;
-    const lay = clefLayout(withTs, keyInfo(song).flats);
+    const lay = clefLayout(withTs, keyInfo(song).flats, song.meter);
     const bounds = measureBounds(song, barIndices, lay.barLeft, lhKey);
     const beats = song.beats;
     const pad = DUET_PAD_SP * sp;
@@ -328,7 +340,7 @@
     const beats = song.beats;
     const st = staff || STAFF_TREBLE;
     const baseStep = st.baseStep, midStep = st.midStep, clefName = st.clef, clefY = st.clefY;
-    const lay = clefLayout(withTs, keyInfo(song).flats);
+    const lay = clefLayout(withTs, keyInfo(song).flats, song.meter);
     const clefX = lay.clefX, clefW = lay.clefW, keyX = lay.keyX, tsCenter = lay.tsCenter, barLeft = lay.barLeft;
     const keySteps = (st.keySteps || []).slice(0, keyInfo(song).flats);
     const bounds = boundsOverride || measureBounds(song, barIndices, barLeft, eventsKey);
@@ -945,7 +957,7 @@
     let mNo = 1;
     groups.forEach((g, gi) => {
       const withTs = gi === 0;
-      const lay = clefLayout(withTs, keyInfo(song).flats);
+      const lay = clefLayout(withTs, keyInfo(song).flats, song.meter);
       const bounds = measureBounds(song, g, lay.barLeft, lhKey);
       const isLast = gi === groups.length - 1 && !truncated;
       const p1 = planSystem(song, g, withTs, isLast, gi === 0, mNo, "measures", bounds, STAFF_TREBLE);
@@ -1011,7 +1023,7 @@
     let mNo = 1;
     groups.forEach((g, gi) => {
       const withTs = gi === 0;
-      const lay = clefLayout(withTs, keyInfo(song).flats);
+      const lay = clefLayout(withTs, keyInfo(song).flats, song.meter);
       const bounds = measureBounds(song, g, lay.barLeft, lhKey);
       const isLast = gi === groups.length - 1;
       const p1 = planSystem(song, g, withTs, isLast, gi === 0, mNo, "measures", bounds, STAFF_TREBLE);
